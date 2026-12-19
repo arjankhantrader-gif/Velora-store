@@ -806,7 +806,7 @@
             <input type="hidden" id="edit-prod-id" />
             <div class="option-group">
               <label for="new-prod-name">Product Name</label>
-              <input type="text" id="new-prod-name" class="auth-input" placeholder="e.g. Classic Leather Belt" required />
+              <input type="text" id="new-prod-name" class="auth-input" placeholder="e.g. Speedcube 4x4" required />
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
               <div class="option-group">
@@ -834,6 +834,10 @@
               </div>
             </div>
             <div class="option-group">
+              <label for="new-prod-variants">Variants (comma separated)</label>
+              <input type="text" id="new-prod-variants" class="auth-input" placeholder="e.g. Standard, Stickerless, Magnetic" />
+            </div>
+            <div class="option-group">
               <label for="new-prod-img">Image URL</label>
               <input type="url" id="new-prod-img" class="auth-input" placeholder="https://..." required />
             </div>
@@ -853,6 +857,16 @@
 
         <!-- Admin Orders Tab -->
         <div id="admin-section-orders" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <input type="text" id="admin-order-search" class="auth-input" placeholder="Search order ID or name..." oninput="renderAdminOrders()" />
+            <select id="admin-order-status" class="sort-select" onchange="renderAdminOrders()">
+              <option value="All">All Statuses</option>
+              <option value="Order Placed">Order Placed</option>
+              <option value="Packed">Packed</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
           <div id="admin-orders-list">
             <p style="font-size:12px;color:#64748b;">Loading orders...</p>
           </div>
@@ -1131,6 +1145,7 @@
     let currentUser = null;
     let activeModalProductId = null;
     let isAdminUnlocked = false;
+    let allAdminOrders = [];
 
     function saveProducts() {
       localStorage.setItem('velora_products', JSON.stringify(products));
@@ -1260,6 +1275,14 @@
       if (!isProds) loadAdminOrders();
     }
 
+    function parseVariantsInput(rawText) {
+      const parts = String(rawText || "")
+        .split(',')
+        .map(v => v.trim())
+        .filter(Boolean);
+      return parts.length ? parts : ["Standard"];
+    }
+
     function startEditProduct(id) {
       const prod = products.find(p => p.id === id);
       if (!prod) return;
@@ -1269,6 +1292,9 @@
       document.getElementById('new-prod-rating').value = prod.rating || "4.5 ★";
       document.getElementById('new-prod-price').value = prod.price || "";
       document.getElementById('new-prod-mrp').value = prod.mrp || prod.price || "";
+      document.getElementById('new-prod-variants').value = Array.isArray(prod.variants) && prod.variants.length
+        ? prod.variants.join(', ')
+        : "Standard";
       document.getElementById('new-prod-img').value = prod.img || "";
       document.getElementById('new-prod-desc').value = prod.desc || "";
 
@@ -1294,6 +1320,7 @@
       const rating = document.getElementById('new-prod-rating').value.trim() || "4.5 ★";
       const price = Number(document.getElementById('new-prod-price').value);
       const mrp = Number(document.getElementById('new-prod-mrp').value) || price;
+      const variants = parseVariantsInput(document.getElementById('new-prod-variants').value);
       const img = document.getElementById('new-prod-img').value.trim();
       const desc = document.getElementById('new-prod-desc').value.trim();
 
@@ -1307,6 +1334,7 @@
             rating,
             price,
             mrp,
+            variants,
             img,
             desc
           };
@@ -1327,7 +1355,7 @@
         rating,
         img,
         desc,
-        variants: ["Standard"]
+        variants
       });
       saveProducts();
       resetProductForm();
@@ -1348,18 +1376,21 @@
         el.innerHTML = '<p style="font-size:12px;color:#64748b;">Koi product nahi hai.</p>';
         return;
       }
-      el.innerHTML = products.map(p => `
-        <div class="admin-row">
-          <div>
-            <strong>${p.name}</strong> • <span style="color:#64748b;">${p.category}</span><br>
-            <span>₹${Number(p.price).toLocaleString('en-IN')}</span>
+      el.innerHTML = products.map(p => {
+        const variantLabel = Array.isArray(p.variants) && p.variants.length ? p.variants.join(', ') : 'Standard';
+        return `
+          <div class="admin-row">
+            <div>
+              <strong>${p.name}</strong> • <span style="color:#64748b;">${p.category}</span><br>
+              <span>₹${Number(p.price).toLocaleString('en-IN')}</span> • <span style="color:#64748b;font-size:11px;">${variantLabel}</span>
+            </div>
+            <div class="admin-actions">
+              <button class="btn-edit" onclick="startEditProduct(${p.id})">Edit</button>
+              <button class="btn-del" onclick="deleteProduct(${p.id})">Delete</button>
+            </div>
           </div>
-          <div class="admin-actions">
-            <button class="btn-edit" onclick="startEditProduct(${p.id})">Edit</button>
-            <button class="btn-del" onclick="deleteProduct(${p.id})">Delete</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function loadAdminOrders() {
@@ -1367,35 +1398,59 @@
       el.innerHTML = '<p style="font-size:12px;color:#64748b;">Loading all orders...</p>';
       try {
         const snap = await getDocs(collection(db, "orders"));
-        if (snap.empty) {
-          el.innerHTML = '<p style="font-size:12px;color:#64748b;">Abhi koi order nahi mila.</p>';
-          return;
-        }
-        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        el.innerHTML = list.map(o => `
-          <div class="order-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-              <strong>Order #${o.id.slice(0, 8)}</strong>
-              <select onchange="updateOrderStatus('${o.id}', this.value)" style="padding:4px 6px;font-size:11px;border:1px solid #cbd5e1;border-radius:3px;">
-                <option value="Order Placed" ${o.status === 'Order Placed' ? 'selected' : ''}>Order Placed</option>
-                <option value="Packed" ${o.status === 'Packed' ? 'selected' : ''}>Packed</option>
-                <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
-                <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
-              </select>
-            </div>
-            <div style="color:#334155;">${o.customerName || 'Customer'} • ${o.phone || ''}</div>
-            <div style="color:#64748b;font-size:11px;">${o.address || ''}</div>
-            <div style="font-weight:700;margin-top:4px;">Total: ₹${Number(o.totalAmount || 0).toLocaleString('en-IN')} (${o.paymentMethod || 'COD'})</div>
-          </div>
-        `).join('');
+        allAdminOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAdminOrders();
       } catch (err) {
         el.innerHTML = `<p style="font-size:12px;color:#dc2626;">${err.message || "Orders load nahi ho sake."}</p>`;
       }
     }
 
+    function renderAdminOrders() {
+      const el = document.getElementById('admin-orders-list');
+      if (!allAdminOrders.length) {
+        el.innerHTML = '<p style="font-size:12px;color:#64748b;">Abhi koi order nahi mila.</p>';
+        return;
+      }
+      const qVal = (document.getElementById('admin-order-search')?.value || "").toLowerCase().trim();
+      const sVal = document.getElementById('admin-order-status')?.value || "All";
+
+      const filtered = allAdminOrders.filter(o => {
+        const currentStatus = o.status || 'Order Placed';
+        const matchStatus = sVal === "All" || currentStatus === sVal;
+        const matchSearch = !qVal
+          || o.id.toLowerCase().includes(qVal)
+          || (o.customerName || "").toLowerCase().includes(qVal)
+          || (o.phone || "").toLowerCase().includes(qVal);
+        return matchStatus && matchSearch;
+      });
+
+      if (!filtered.length) {
+        el.innerHTML = '<p style="font-size:12px;color:#64748b;">Is filter ke hisaab se koi order nahi mila.</p>';
+        return;
+      }
+
+      el.innerHTML = filtered.map(o => `
+        <div class="order-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <strong>Order #${o.id.slice(0, 8)}</strong>
+            <select onchange="updateOrderStatus('${o.id}', this.value)" style="padding:4px 6px;font-size:11px;border:1px solid #cbd5e1;border-radius:3px;">
+              <option value="Order Placed" ${o.status === 'Order Placed' ? 'selected' : ''}>Order Placed</option>
+              <option value="Packed" ${o.status === 'Packed' ? 'selected' : ''}>Packed</option>
+              <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+              <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            </select>
+          </div>
+          <div style="color:#334155;">${o.customerName || 'Customer'} • ${o.phone || ''}</div>
+          <div style="color:#64748b;font-size:11px;">${o.address || ''}</div>
+          <div style="font-weight:700;margin-top:4px;">Total: ₹${Number(o.totalAmount || 0).toLocaleString('en-IN')} (${o.paymentMethod || 'COD'})</div>
+        </div>
+      `).join('');
+    }
+
     async function updateOrderStatus(orderId, status) {
       try {
         await updateDoc(doc(db, "orders", orderId), { status });
+        allAdminOrders = allAdminOrders.map(o => o.id === orderId ? { ...o, status } : o);
       } catch (err) {
         alert(err.message || "Status update nahi ho saka.");
       }
@@ -1483,6 +1538,13 @@
     }
 
     /* Catalog & Filter Functions */
+    function resetFilters() {
+      document.getElementById('search-input').value = "";
+      document.getElementById('sort-filter').value = "default";
+      const allPill = document.querySelector('.cat-pill[data-cat="All"]');
+      selectCategory("All", allPill);
+    }
+
     function selectCategory(cat, btnEl) {
       selectedCategory = cat;
       document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
@@ -1513,7 +1575,12 @@
     function renderProducts(list) {
       const grid = document.getElementById('product-grid');
       if (list.length === 0) {
-        grid.innerHTML = '<div class="empty-msg">Koi product nahi mila.</div>';
+        grid.innerHTML = `
+          <div class="empty-msg">
+            Koi product nahi mila.<br>
+            <button class="btn-secondary" style="margin-top:10px;" onclick="resetFilters()">Reset Filters</button>
+          </div>
+        `;
         return;
       }
 
@@ -1700,6 +1767,12 @@
       if (!currentUser || cart.length === 0) return;
       setCheckoutError("");
 
+      const phoneDigits = document.getElementById('ship-phone').value.replace(/\D/g, '');
+      if (phoneDigits.length !== 10) {
+        setCheckoutError("Kripya sahi 10-digit mobile number daalein.");
+        return;
+      }
+
       const btn = document.getElementById('place-order-btn');
       btn.disabled = true;
       btn.innerText = "PLACING ORDER...";
@@ -1708,7 +1781,7 @@
         userId: currentUser.uid,
         userEmail: currentUser.email || "",
         customerName: document.getElementById('ship-name').value.trim(),
-        phone: document.getElementById('ship-phone').value.trim(),
+        phone: phoneDigits,
         address: document.getElementById('ship-address').value.trim(),
         paymentMethod: document.getElementById('pay-method').value,
         items: cart.map((i) => ({
@@ -1795,6 +1868,7 @@
     window.resetProductForm = resetProductForm;
     window.saveProductForm = saveProductForm;
     window.deleteProduct = deleteProduct;
+    window.renderAdminOrders = renderAdminOrders;
     window.updateOrderStatus = updateOrderStatus;
     window.openAuthModal = openAuthModal;
     window.closeAuthModal = closeAuthModal;
@@ -1803,6 +1877,7 @@
     window.handleLogin = handleLogin;
     window.handleSignup = handleSignup;
     window.logoutUser = logoutUser;
+    window.resetFilters = resetFilters;
     window.selectCategory = selectCategory;
     window.applyFilters = applyFilters;
     window.openProductModal = openProductModal;
