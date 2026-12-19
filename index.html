@@ -538,7 +538,8 @@
       border-radius: 3px;
     }
 
-    .admin-row {
+    .admin-row,
+    .wish-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -549,6 +550,21 @@
       margin-bottom: 8px;
       font-size: 12px;
       background: #fafafa;
+    }
+
+    .wish-item img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .wish-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
     }
 
     .btn-del {
@@ -657,6 +673,7 @@
         <span>Explore <span>Plus</span></span>
       </div>
       <div class="nav-actions" id="auth-area">
+        <button class="nav-btn" onclick="openWishlistModal()">Wishlist (<span id="wish-count">0</span>)</button>
         <button class="admin-btn" onclick="openAdminModal()">Admin</button>
         <button class="nav-btn" onclick="openAuthModal('login')">Login</button>
         <button class="bag-btn" onclick="toggleCart()">Cart (<span id="bag-count">0</span>)</button>
@@ -697,6 +714,15 @@
         </select>
       </div>
       <div class="product-grid" id="product-grid"></div>
+    </div>
+  </div>
+
+  <!-- Wishlist Modal -->
+  <div class="modal-overlay" id="wishlist-modal" onclick="closeWishlistOnBackdrop(event)">
+    <div class="panel-modal-box">
+      <button class="modal-close" onclick="closeWishlistModal()">&times;</button>
+      <h3 style="font-size:17px;margin-bottom:12px;">My Wishlist</h3>
+      <div id="wishlist-items"></div>
     </div>
   </div>
 
@@ -1055,6 +1081,7 @@
       localStorage.setItem('velora_products', JSON.stringify(products));
       applyFilters();
       renderAdminProducts();
+      renderWishlistItems();
     }
 
     function setAuthError(msg = "") {
@@ -1068,6 +1095,7 @@
     function renderAuthHeader() {
       const bagCount = cart.reduce((sum, item) => sum + item.qty, 0);
       const authArea = document.getElementById('auth-area');
+      const wishBtn = `<button class="nav-btn" onclick="openWishlistModal()">Wishlist (<span id="wish-count">${wishlist.length}</span>)</button>`;
       const adminBtn = `<button class="admin-btn" onclick="openAdminModal()">Admin</button>`;
       const bagBtn = `<button class="bag-btn" onclick="toggleCart()">Cart (<span id="bag-count">${bagCount}</span>)</button>`;
 
@@ -1076,12 +1104,14 @@
         authArea.innerHTML = `
           <span class="user-badge">Hi, ${label}</span>
           <button class="nav-btn" onclick="openOrdersModal()">My Orders</button>
+          ${wishBtn}
           ${adminBtn}
           <button class="nav-btn" onclick="logoutUser()">Logout</button>
           ${bagBtn}
         `;
       } else {
         authArea.innerHTML = `
+          ${wishBtn}
           ${adminBtn}
           <button class="nav-btn" onclick="openAuthModal('login')">Login</button>
           ${bagBtn}
@@ -1093,6 +1123,43 @@
       currentUser = user;
       renderAuthHeader();
     });
+
+    /* Wishlist Modal Functions */
+    function openWishlistModal() {
+      renderWishlistItems();
+      document.getElementById('wishlist-modal').classList.add('open');
+    }
+
+    function closeWishlistModal() {
+      document.getElementById('wishlist-modal').classList.remove('open');
+    }
+
+    function closeWishlistOnBackdrop(e) {
+      if (e.target.id === 'wishlist-modal') closeWishlistModal();
+    }
+
+    function renderWishlistItems() {
+      const container = document.getElementById('wishlist-items');
+      const savedProducts = products.filter(p => wishlist.includes(p.id));
+      if (!savedProducts.length) {
+        container.innerHTML = '<p style="font-size:13px;color:#64748b;">Aapki wishlist abhi khali hai. Kisi product par ♥ dabayein.</p>';
+        return;
+      }
+
+      container.innerHTML = savedProducts.map(p => `
+        <div class="wish-item">
+          <img src="${p.img}" alt="${p.name}">
+          <div style="flex:1;">
+            <strong>${p.name}</strong><br>
+            <span style="color:#475569;">₹${Number(p.price || 0).toLocaleString('en-IN')}</span>
+          </div>
+          <div class="wish-actions">
+            <button class="btn-add" style="padding:6px 9px;" onclick="addToCart(${p.id}); toggleCart(); closeWishlistModal();">Add to Cart</button>
+            <button class="btn-del" onclick="toggleWish(${p.id})">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
 
     /* Admin Modal Functions */
     function openAdminModal() {
@@ -1436,6 +1503,8 @@
         wishlist.push(id);
       }
       localStorage.setItem('velora_wish', JSON.stringify(wishlist));
+      renderAuthHeader();
+      renderWishlistItems();
       applyFilters();
     }
 
@@ -1590,6 +1659,9 @@
       if (e.target.id === 'orders-modal') closeOrdersModal();
     }
 
+    window.openWishlistModal = openWishlistModal;
+    window.closeWishlistModal = closeWishlistModal;
+    window.closeWishlistOnBackdrop = closeWishlistOnBackdrop;
     window.openAdminModal = openAdminModal;
     window.closeAdminModal = closeAdminModal;
     window.closeAdminOnBackdrop = closeAdminOnBackdrop;
