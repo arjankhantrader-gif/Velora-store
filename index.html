@@ -82,7 +82,7 @@
       font-size: 12px;
       color: #facc15;
       font-weight: 600;
-      max-width: 110px;
+      max-width: 120px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -471,6 +471,18 @@
       cursor: pointer;
     }
 
+    .auth-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .auth-error {
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 500;
+      min-height: 16px;
+    }
+
     /* Cart Drawer */
     .drawer-overlay {
       position: fixed;
@@ -617,17 +629,19 @@
         <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
       </div>
 
+      <div class="auth-error" id="auth-error"></div>
+
       <!-- Login Form -->
       <form class="auth-form" id="login-form" onsubmit="handleLogin(event)">
         <div class="option-group">
-          <label for="login-email">Email or Mobile</label>
-          <input type="text" id="login-email" class="auth-input" placeholder="Enter email or phone" required />
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" class="auth-input" placeholder="Enter your email" required />
         </div>
         <div class="option-group">
           <label for="login-password">Password</label>
           <input type="password" id="login-password" class="auth-input" placeholder="Enter password" required />
         </div>
-        <button type="submit" class="auth-submit">LOGIN</button>
+        <button type="submit" class="auth-submit" id="login-btn">LOGIN</button>
       </form>
 
       <!-- Signup Form -->
@@ -644,7 +658,7 @@
           <label for="signup-password">Password</label>
           <input type="password" id="signup-password" class="auth-input" placeholder="Create password (min 6 chars)" minlength="6" required />
         </div>
-        <button type="submit" class="auth-submit">CREATE ACCOUNT</button>
+        <button type="submit" class="auth-submit" id="signup-btn">CREATE ACCOUNT</button>
       </form>
     </div>
   </div>
@@ -704,7 +718,30 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyANXmUk5_zm9h9JQN7KLTU6RaYnpsO1Ydo",
+      authDomain: "velora-store-92e41.firebaseapp.com",
+      projectId: "velora-store-92e41",
+      storageBucket: "velora-store-92e41.firebasestorage.app",
+      messagingSenderId: "795808934554",
+      appId: "1:795808934554:web:b9a00d73d7d8a2c84fcd23",
+      measurementId: "G-YP8EFX9LBF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
     const products = [
       {
         id: 1,
@@ -777,15 +814,20 @@
     let selectedCategory = "All";
     let cart = JSON.parse(localStorage.getItem('velora_cart')) || [];
     let wishlist = JSON.parse(localStorage.getItem('velora_wish')) || [];
-    let currentUser = JSON.parse(localStorage.getItem('velora_user')) || null;
+    let currentUser = null;
     let activeModalProductId = null;
+
+    function setAuthError(msg = "") {
+      document.getElementById('auth-error').innerText = msg;
+    }
 
     function renderAuthHeader() {
       const bagCount = cart.reduce((sum, item) => sum + item.qty, 0);
       const authArea = document.getElementById('auth-area');
       if (currentUser) {
+        const label = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'User');
         authArea.innerHTML = `
-          <span class="user-badge">Hi, ${currentUser.name}</span>
+          <span class="user-badge">Hi, ${label}</span>
           <button class="nav-btn" onclick="logoutUser()">Logout</button>
           <button class="bag-btn" onclick="toggleCart()">Cart (<span id="bag-count">${bagCount}</span>)</button>
         `;
@@ -797,12 +839,19 @@
       }
     }
 
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      renderAuthHeader();
+    });
+
     function openAuthModal(tab = 'login') {
+      setAuthError("");
       switchAuthTab(tab);
       document.getElementById('auth-modal').classList.add('open');
     }
 
     function closeAuthModal() {
+      setAuthError("");
       document.getElementById('auth-modal').classList.remove('open');
     }
 
@@ -811,6 +860,7 @@
     }
 
     function switchAuthTab(tab) {
+      setAuthError("");
       const isLogin = tab === 'login';
       document.getElementById('tab-login').classList.toggle('active', isLogin);
       document.getElementById('tab-signup').classList.toggle('active', !isLogin);
@@ -818,34 +868,60 @@
       document.getElementById('signup-form').style.display = isLogin ? 'none' : 'flex';
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
-      const emailOrPhone = document.getElementById('login-email').value.trim();
-      const displayName = emailOrPhone.includes('@') ? emailOrPhone.split('@')[0] : emailOrPhone;
-      currentUser = { name: displayName, contact: emailOrPhone };
-      localStorage.setItem('velora_user', JSON.stringify(currentUser));
-      renderAuthHeader();
-      closeAuthModal();
-      e.target.reset();
-      alert('Login successful! (Baad mein isko Firebase Auth se jodenge)');
+      setAuthError("");
+      const btn = document.getElementById('login-btn');
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      btn.disabled = true;
+      btn.innerText = "LOGGING IN...";
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        closeAuthModal();
+        e.target.reset();
+      } catch (err) {
+        setAuthError(err.message || "Login mein dikkat aayi.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "LOGIN";
+      }
     }
 
-    function handleSignup(e) {
+    async function handleSignup(e) {
       e.preventDefault();
+      setAuthError("");
+      const btn = document.getElementById('signup-btn');
       const name = document.getElementById('signup-name').value.trim();
       const email = document.getElementById('signup-email').value.trim();
-      currentUser = { name, contact: email };
-      localStorage.setItem('velora_user', JSON.stringify(currentUser));
-      renderAuthHeader();
-      closeAuthModal();
-      e.target.reset();
-      alert('Account create ho gaya! (Baad mein isko Firebase Auth se jodenge)');
+      const password = document.getElementById('signup-password').value;
+
+      btn.disabled = true;
+      btn.innerText = "CREATING...";
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        if (name) {
+          await updateProfile(cred.user, { displayName: name });
+        }
+        currentUser = auth.currentUser;
+        renderAuthHeader();
+        closeAuthModal();
+        e.target.reset();
+      } catch (err) {
+        setAuthError(err.message || "Signup mein dikkat aayi.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "CREATE ACCOUNT";
+      }
     }
 
-    function logoutUser() {
-      currentUser = null;
-      localStorage.removeItem('velora_user');
-      renderAuthHeader();
+    async function logoutUser() {
+      try {
+        await signOut(auth);
+      } catch (err) {
+        alert(err.message || "Logout mein dikkat aayi.");
+      }
     }
 
     function selectCategory(cat, btnEl) {
@@ -1010,6 +1086,25 @@
       }
       alert('Checkout page agle step mein banayenge!');
     }
+
+    window.openAuthModal = openAuthModal;
+    window.closeAuthModal = closeAuthModal;
+    window.closeAuthOnBackdrop = closeAuthOnBackdrop;
+    window.switchAuthTab = switchAuthTab;
+    window.handleLogin = handleLogin;
+    window.handleSignup = handleSignup;
+    window.logoutUser = logoutUser;
+    window.selectCategory = selectCategory;
+    window.applyFilters = applyFilters;
+    window.openProductModal = openProductModal;
+    window.closeProductModal = closeProductModal;
+    window.closeModalOnBackdrop = closeModalOnBackdrop;
+    window.addModalProductToCart = addModalProductToCart;
+    window.addToCart = addToCart;
+    window.removeFromCart = removeFromCart;
+    window.toggleWish = toggleWish;
+    window.toggleCart = toggleCart;
+    window.checkout = checkout;
 
     renderAuthHeader();
     applyFilters();
