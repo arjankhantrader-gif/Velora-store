@@ -1,52 +1,187 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10100f">
-<title>VELORA — Curated Luxury</title>
+<title>VELORA | Luxury Shopping</title>
+
 <style>
-:root{--black:#10100f;--gold:#c5a46d;--cream:#f4f0e8;--muted:#8b877f}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:#171614;font-family:Arial,Helvetica,sans-serif}
-header{height:70px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;background:var(--black);color:white;position:sticky;top:0;z-index:10}
-.logo{font:24px Georgia,serif;letter-spacing:6px;color:#e4c995}.nav{display:flex;gap:26px}.nav a{font-size:11px;letter-spacing:1.5px;color:#ddd;text-decoration:none}.bag{border:1px solid #766548;color:#e4c995;background:transparent;padding:10px 14px}
-.hero{min-height:560px;display:flex;align-items:center;padding:7%;color:white;background:linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.18)),url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1800&q=85') center/cover}
-.hero-inner{max-width:540px}.eyebrow{font-size:11px;letter-spacing:4px;color:#d8bd8a}.hero h1{font:clamp(46px,7vw,78px)/1.04 Georgia,serif;margin:20px 0}.hero p{color:#e2ded6;line-height:1.8;max-width:410px;font-size:14px}.cta{display:inline-block;margin-top:20px;background:var(--gold);color:#15130f;text-decoration:none;padding:15px 25px;font-size:11px;letter-spacing:1.5px;font-weight:bold}
-.section{padding:65px 6%}.heading{text-align:center;margin-bottom:36px}.heading small{color:#a88751;letter-spacing:3px;font-size:10px}.heading h2{font:38px Georgia,serif;margin:12px 0}.heading p{font-size:13px;color:var(--muted)}
-.products{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.product{background:white}.product img{width:100%;height:300px;object-fit:cover;display:block}.info{padding:18px}.info h3{font:21px Georgia,serif;margin:0 0 8px}.info p{font-size:12px;color:var(--muted);margin:0 0 15px}.buyrow{display:flex;align-items:center;justify-content:space-between}.price{font-weight:bold}.add{background:#171614;color:white;border:0;padding:11px 13px;font-size:10px;letter-spacing:1px}
-.promise{background:#171614;color:white;padding:34px 6%;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center}.promise strong{font:19px Georgia,serif}.promise p{font-size:11px;color:#bbb}
-footer{background:#0b0b0a;color:#aaa;text-align:center;padding:36px 15px;font-size:11px;letter-spacing:1px}footer .logo{margin-bottom:12px}
-@media(max-width:700px){.nav{display:none}.hero{min-height:500px}.products{grid-template-columns:1fr 1fr;gap:12px}.product img{height:205px}.info{padding:12px}.info h3{font-size:17px}.add{padding:9px 8px}.promise{grid-template-columns:1fr;gap:12px}.section{padding:48px 5%}}
-@media(max-width:420px){.products{grid-template-columns:1fr}.product img{height:275px}}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f0e8;color:#171614;font-family:Arial}
+header{background:#10100f;color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
+.logo{font:26px Georgia;letter-spacing:5px;color:#d9bd8b}
+button{cursor:pointer}
+.nav button{background:none;border:0;color:white;margin:5px}
+.hero{padding:100px 7%;background:linear-gradient(90deg,#000c,#0003),url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1500') center/cover;color:white;min-height:430px}
+.hero h1{font:60px Georgia}
+.gold{background:#c5a46d;color:#111;border:0;padding:14px 22px}
+.section{padding:55px 6%;text-align:center}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.product{background:white;text-align:left}
+.product img{width:100%;height:260px;object-fit:cover}
+.info{padding:15px}
+.add{background:#171614;color:white;padding:12px;border:0}
+#authArea{display:none;position:fixed;inset:0;background:#000b;z-index:99;overflow:auto;padding:30px 12px}
+.auth-box{background:white;color:#171614;max-width:390px;margin:30px auto;padding:28px;border-radius:12px}
+.auth-box h2{text-align:center;font:28px Georgia;letter-spacing:5px}
+.auth-box input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:5px}
+.auth-box button{width:100%;padding:13px;background:#171614;color:white;border:0;margin-top:10px}
+.auth-box a{color:#9b773f;cursor:pointer}
+#message{font-size:13px}
+footer{background:#10100f;color:#aaa;text-align:center;padding:35px}
+@media(max-width:650px){
+.products{grid-template-columns:1fr 1fr}
+.hero h1{font-size:43px}
+.product img{height:180px}
+}
+@media(max-width:400px){.products{grid-template-columns:1fr}}
 </style>
 </head>
+
 <body>
+
 <header>
-  <div class="logo">VELORA</div>
-  <nav class="nav"><a href="#home">HOME</a><a href="#collection">COLLECTION</a><a href="#promise">OUR PROMISE</a></nav>
-  <button class="bag" onclick="showBag()">BAG (<span id="count">0</span>)</button>
+<div class="logo">VELORA</div>
+<div class="nav">
+<button onclick="openAuth()">LOGIN / SIGNUP</button>
+<button onclick="showBag()">BAG (<span id="count">0</span>)</button>
+</div>
 </header>
+
 <main>
-<section class="hero" id="home"><div class="hero-inner">
-  <div class="eyebrow">THE ART OF MODERN LUXURY</div>
-  <h1>Made to<br>Stand Apart.</h1>
-  <p>Discover a considered collection of modern essentials, selected for those who appreciate timeless style and thoughtful details.</p>
-  <a class="cta" href="#collection">EXPLORE THE COLLECTION</a>
-</div></section>
-<section class="section" id="collection">
-  <div class="heading"><small>THE VELORA EDIT</small><h2>Featured Collection</h2><p>Elevated essentials. Effortless everyday style.</p></div>
-  <div class="products">
-    <article class="product"><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80" alt="Classic wristwatch"><div class="info"><h3>Classic Timepiece</h3><p>Minimal design, lasting style</p><div class="buyrow"><span class="price">₹2,499</span><button class="add" onclick="add('Classic Timepiece',2499)">ADD TO BAG</button></div></div></article>
-    <article class="product"><img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80" alt="Elegant handbag"><div class="info"><h3>Signature Carryall</h3><p>Refined form, everyday function</p><div class="buyrow"><span class="price">₹3,299</span><button class="add" onclick="add('Signature Carryall',3299)">ADD TO BAG</button></div></div></article>
-    <article class="product"><img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80" alt="Premium headphones"><div class="info"><h3>Modern Essential</h3><p>A clean statement piece</p><div class="buyrow"><span class="price">₹1,899</span><button class="add" onclick="add('Modern Essential',1899)">ADD TO BAG</button></div></div></article>
-  </div>
+<section class="hero">
+<p>THE ART OF MODERN LUXURY</p>
+<h1>Made to<br>Stand Apart.</h1>
+<p>Discover modern essentials and timeless style.</p>
+<button class="gold" onclick="document.getElementById('collection').scrollIntoView()">SHOP NOW</button>
 </section>
-<section class="promise" id="promise"><div><strong>Curated Quality</strong><p>Thoughtfully selected products</p></div><div><strong>Secure Shopping</strong><p>Checkout integration to be added</p></div><div><strong>Customer Care</strong><p>Support for every order</p></div></section>
+
+<section class="section" id="collection">
+<h2>Featured Collection</h2>
+<p>Elevated essentials for everyday style.</p>
+
+<div class="products">
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700">
+<div class="info">
+<h3>Classic Timepiece</h3>
+<p>₹2,499</p>
+<button class="add" onclick="add('Classic Timepiece',2499)">ADD TO BAG</button>
+</div>
+</div>
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=700">
+<div class="info">
+<h3>Signature Carryall</h3>
+<p>₹3,299</p>
+<button class="add" onclick="add('Signature Carryall',3299)">ADD TO BAG</button>
+</div>
+</div>
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700">
+<div class="info">
+<h3>Modern Essential</h3>
+<p>₹1,899</p>
+<button class="add" onclick="add('Modern Essential',1899)">ADD TO BAG</button>
+</div>
+</div>
+
+</div>
+</section>
 </main>
-<footer><div class="logo">VELORA</div><p>THE ART OF MODERN LUXURY</p><p>© 2026 VELORA. DEMO STORE.</p></footer>
+
+<footer>
+<div class="logo">VELORA</div>
+<p>THE ART OF MODERN LUXURY</p>
+<p>© 2026 VELORA</p>
+</footer>
+
+<div id="authArea">
+<div class="auth-box">
+<button onclick="closeAuth()" style="width:auto;float:right">✕</button>
+<h2>VELORA</h2>
+
+<h3 id="authTitle">Welcome Back</h3>
+
+<div id="nameField" style="display:none">
+<input id="fullName" placeholder="Full Name">
+</div>
+
+<input id="email" type="email" placeholder="Email Address">
+<input id="phone" type="tel" placeholder="Mobile Number">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="authAction()" id="submitBtn">LOGIN</button>
+
+<p id="switchText">New to VELORA?</p>
+<p><a onclick="switchAuth()" id="switchLink">Create Account</a></p>
+<p id="message"></p>
+</div>
+</div>
+
 <script>
-let bag=[];function add(name,price){bag.push({name,price});document.getElementById('count').textContent=bag.length;alert(name+' added to your bag.')}
-function showBag(){if(!bag.length){alert('Your bag is empty.');return}let total=bag.reduce((s,p)=>s+p.price,0);let lines=bag.map(p=>p.name+' — ₹'+p.price.toLocaleString('en-IN')).join('\\n');alert('YOUR BAG\\n\\n'+lines+'\\n\\nTotal: ₹'+total.toLocaleString('en-IN')+'\\n\\nDemo only: online payment and order placement are not connected yet.')}
+let bag=[];
+let signupMode=false;
+
+function openAuth(){
+document.getElementById('authArea').style.display='block';
+}
+function closeAuth(){
+document.getElementById('authArea').style.display='none';
+}
+function switchAuth(){
+signupMode=!signupMode;
+document.getElementById('nameField').style.display=signupMode?'block':'none';
+document.getElementById('authTitle').textContent=signupMode?'Create Account':'Welcome Back';
+document.getElementById('submitBtn').textContent=signupMode?'SIGN UP':'LOGIN';
+document.getElementById('switchText').textContent=signupMode?'Already registered?':'New to VELORA?';
+document.getElementById('switchLink').textContent=signupMode?'Login':'Create Account';
+document.getElementById('message').textContent='';
+}
+function authAction(){
+let email=document.getElementById('email').value.trim();
+let phone=document.getElementById('phone').value.trim();
+let password=document.getElementById('password').value;
+let message=document.getElementById('message');
+
+if(!email||!phone||!password){
+message.textContent='Please fill all fields.';
+return;
+}
+if(!/^\S+@\S+\.\S+$/.test(email)){
+message.textContent='Enter a valid email.';
+return;
+}
+if(!/^\d{10}$/.test(phone)){
+message.textContent='Enter a valid 10 digit mobile number.';
+return;
+}
+if(password.length<6){
+message.textContent='Password must be at least 6 characters.';
+return;
+}
+if(signupMode){
+let name=document.getElementById('fullName').value.trim();
+if(!name){message.textContent='Enter your name.';return;}
+message.textContent='Signup design ready. Secure account service needs setup.';
+}else{
+message.textContent='Login design ready. Secure login service needs setup.';
+}
+}
+function add(name,price){
+bag.push({name,price});
+document.getElementById('count').textContent=bag.length;
+alert(name+' added to bag!');
+}
+function showBag(){
+if(!bag.length){alert('Your bag is empty.');return;}
+let total=bag.reduce((sum,p)=>sum+p.price,0);
+alert('Items: '+bag.map(p=>p.name).join(', ')+'\nTotal: ₹'+total);
+}
 </script>
 </body>
 </html>
