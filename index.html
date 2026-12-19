@@ -14,19 +14,20 @@
 
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #f1f3f6;
-      color: #212121;
+      background-color: #f3f4f8;
+      color: #1e1b4b;
+      padding-bottom: 76px;
     }
 
     /* Top Header */
     header {
-      background-color: #18181b;
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
       color: #ffffff;
-      padding: 12px 16px;
+      padding: 12px 14px 14px;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      box-shadow: 0 3px 10px rgba(30, 27, 75, 0.22);
     }
 
     .header-top {
@@ -35,7 +36,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand-box {
@@ -52,7 +53,7 @@
     }
 
     .brand-box > span {
-      color: #facc15;
+      color: #fbbf24;
       font-style: italic;
       font-size: 11px;
       letter-spacing: 0.5px;
@@ -62,28 +63,28 @@
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       justify-content: flex-end;
     }
 
     .nav-btn {
-      background: #ffffff;
-      color: #18181b;
+      background: rgba(255, 255, 255, 0.94);
+      color: #1e1b4b;
       border: none;
-      padding: 7px 12px;
-      border-radius: 3px;
+      padding: 6px 11px;
+      border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
 
     .admin-btn {
-      background: #facc15;
-      color: #18181b;
+      background: #fbbf24;
+      color: #1e1b4b;
       border: none;
-      padding: 7px 12px;
-      border-radius: 3px;
+      padding: 6px 11px;
+      border-radius: 6px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -91,23 +92,49 @@
 
     .user-badge {
       font-size: 12px;
-      color: #facc15;
+      color: #fde68a;
       font-weight: 600;
-      max-width: 115px;
+      max-width: 110px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .bag-btn {
-      background: #2563eb;
+      background: #7c3aed;
       color: #ffffff;
       border: none;
-      padding: 7px 14px;
-      border-radius: 3px;
+      padding: 6px 13px;
+      border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    /* Top Highlight Strip (inspired by top action pills) */
+    .top-quick-row {
+      max-width: 1240px;
+      margin: 10px auto 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .quick-tab {
+      background: #ffffff;
+      color: #1e1b4b;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+
+    .quick-tab.gold {
+      background: #fef3c7;
+      color: #78350f;
     }
 
     /* Search Bar inside Header */
@@ -120,20 +147,21 @@
       width: 100%;
       padding: 10px 14px;
       border: none;
-      border-radius: 3px;
+      border-radius: 8px;
       font-size: 14px;
       font-family: inherit;
       background: #ffffff;
-      color: #212121;
+      color: #1e1b4b;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
 
     /* Category Strip */
     .category-bar {
       background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid #e2e8f0;
       padding: 10px 16px;
       display: flex;
-      gap: 10px;
+      gap: 9px;
       overflow-x: auto;
       justify-content: flex-start;
     }
@@ -141,9 +169,9 @@
     .cat-pill {
       padding: 7px 14px;
       border-radius: 20px;
-      border: 1px solid #d1d5db;
-      background: #ffffff;
-      color: #212121;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e1b4b;
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
@@ -151,29 +179,30 @@
     }
 
     .cat-pill.active {
-      background: #2563eb;
+      background: #4338ca;
       color: #ffffff;
-      border-color: #2563eb;
+      border-color: #4338ca;
     }
 
     /* Main Container */
     .container {
       max-width: 1240px;
-      margin: 12px auto 32px;
+      margin: 12px auto 24px;
       padding: 0 12px;
     }
 
-    /* Compact Promo Banner */
+    /* Promo Banner */
     .promo-banner {
-      background: linear-gradient(90deg, #1d4ed8, #2563eb);
+      background: linear-gradient(110deg, #4338ca, #7c3aed);
       color: #ffffff;
       padding: 16px 18px;
-      border-radius: 4px;
+      border-radius: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.2);
     }
 
     .promo-banner h1 {
@@ -184,27 +213,95 @@
 
     .promo-banner p {
       font-size: 12px;
-      opacity: 0.92;
+      opacity: 0.94;
     }
 
     .promo-cta {
-      background: #facc15;
-      color: #111827;
+      background: #fbbf24;
+      color: #1e1b4b;
       border: none;
       padding: 9px 14px;
-      border-radius: 3px;
+      border-radius: 6px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
+    /* Spotlight Shelf (inspired by screenshot showcase card) */
+    .spotlight-box {
+      background: linear-gradient(180deg, #5b21b6 0%, #ede9fe 58%, #ffffff 100%);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(30, 27, 75, 0.08);
+    }
+
+    .spotlight-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .spotlight-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .spotlight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .spotlight-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .spot-card {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .spot-card img {
+      width: 100%;
+      height: 105px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .spot-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e1b4b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spot-price {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4338ca;
+      margin-top: 2px;
+    }
+
     /* Section Header + Sort */
     .section-bar {
       background: #ffffff;
       padding: 12px 14px;
-      border-radius: 4px 4px 0 0;
-      border-bottom: 1px solid #f0f0f0;
+      border-radius: 10px 10px 0 0;
+      border-bottom: 1px solid #f1f5f9;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -219,7 +316,7 @@
     .sort-select {
       padding: 6px 10px;
       border: 1px solid #cbd5e1;
-      border-radius: 3px;
+      border-radius: 6px;
       font-size: 12px;
       font-family: inherit;
       background: #ffffff;
@@ -229,7 +326,7 @@
     .product-grid {
       background: #ffffff;
       padding: 12px;
-      border-radius: 0 0 4px 4px;
+      border-radius: 0 0 10px 10px;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
@@ -249,8 +346,8 @@
     }
 
     .card {
-      border: 1px solid #eceff4;
-      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
       padding: 10px;
       background: #ffffff;
       display: flex;
@@ -266,7 +363,7 @@
       width: 100%;
       height: 155px;
       object-fit: cover;
-      border-radius: 3px;
+      border-radius: 6px;
       margin-bottom: 8px;
       display: block;
     }
@@ -274,19 +371,19 @@
     .card-title {
       font-size: 13px;
       font-weight: 600;
-      color: #212121;
+      color: #1e1b4b;
       margin-bottom: 4px;
       line-height: 1.3;
     }
 
     .rating-tag {
       display: inline-block;
-      background: #388e3c;
+      background: #15803d;
       color: #ffffff;
       font-size: 11px;
       font-weight: 700;
       padding: 2px 6px;
-      border-radius: 3px;
+      border-radius: 4px;
       margin-bottom: 6px;
     }
 
@@ -297,7 +394,7 @@
       font-size: 10px;
       font-weight: 700;
       padding: 2px 6px;
-      border-radius: 3px;
+      border-radius: 4px;
       margin-left: 4px;
     }
 
@@ -312,7 +409,7 @@
     .price-now {
       font-size: 14px;
       font-weight: 700;
-      color: #212121;
+      color: #1e1b4b;
     }
 
     .price-old {
@@ -324,7 +421,7 @@
     .discount-text {
       font-size: 11px;
       font-weight: 700;
-      color: #388e3c;
+      color: #15803d;
     }
 
     .card-actions {
@@ -334,11 +431,11 @@
 
     .btn-add {
       flex: 1;
-      background: #ff9f00;
+      background: #4338ca;
       color: #ffffff;
       border: none;
       padding: 8px;
-      border-radius: 3px;
+      border-radius: 6px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -355,14 +452,15 @@
       border: 1px solid #cbd5e1;
       color: #334155;
       padding: 8px 10px;
-      border-radius: 3px;
+      border-radius: 6px;
       font-size: 12px;
       cursor: pointer;
     }
 
     .btn-wish.active {
-      color: #dc2626;
-      border-color: #dc2626;
+      color: #e11d48;
+      border-color: #e11d48;
+      background: #fff1f2;
     }
 
     .empty-msg {
@@ -373,11 +471,52 @@
       font-size: 14px;
     }
 
+    /* Bottom Navigation Bar (inspired by bottom nav in screenshot) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      z-index: 150;
+      box-shadow: 0 -2px 10px rgba(30, 27, 75, 0.08);
+    }
+
+    .bottom-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 2px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .bottom-btn.active,
+    .bottom-btn:hover {
+      color: #4338ca;
+    }
+
+    .bottom-icon {
+      font-size: 15px;
+      line-height: 1;
+    }
+
     /* Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.55);
+      background: rgba(15, 23, 42, 0.58);
       display: none;
       justify-content: center;
       align-items: center;
@@ -395,7 +534,7 @@
       max-width: 640px;
       max-height: 90vh;
       overflow-y: auto;
-      border-radius: 6px;
+      border-radius: 10px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       position: relative;
@@ -407,7 +546,7 @@
       max-width: 480px;
       max-height: 90vh;
       overflow-y: auto;
-      border-radius: 6px;
+      border-radius: 10px;
       padding: 20px;
       position: relative;
       box-shadow: 0 10px 25px rgba(0,0,0,0.2);
@@ -419,7 +558,7 @@
       max-width: 620px;
       max-height: 90vh;
       overflow-y: auto;
-      border-radius: 6px;
+      border-radius: 10px;
       padding: 20px;
       position: relative;
       box-shadow: 0 10px 25px rgba(0,0,0,0.25);
@@ -465,7 +604,7 @@
       width: 100%;
       padding: 9px 11px;
       border: 1px solid #cbd5e1;
-      border-radius: 3px;
+      border-radius: 6px;
       font-family: inherit;
       font-size: 13px;
     }
@@ -486,12 +625,12 @@
       color: #334155;
       font-weight: 700;
       font-size: 12px;
-      border-radius: 3px;
+      border-radius: 6px;
       cursor: pointer;
     }
 
     .auth-tab.active {
-      background: #2563eb;
+      background: #4338ca;
       color: #ffffff;
     }
 
@@ -503,11 +642,11 @@
 
     .auth-submit {
       width: 100%;
-      background: #2563eb;
+      background: #4338ca;
       color: #ffffff;
       border: none;
       padding: 10px;
-      border-radius: 3px;
+      border-radius: 6px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -523,7 +662,7 @@
       color: #1e293b;
       border: 1px solid #cbd5e1;
       padding: 8px 12px;
-      border-radius: 3px;
+      border-radius: 6px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -539,7 +678,7 @@
     .summary-box {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 10px 12px;
       font-size: 12px;
       display: flex;
@@ -549,7 +688,7 @@
 
     .order-card {
       border: 1px solid #e5e7eb;
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 10px 12px;
       margin-bottom: 10px;
       font-size: 12px;
@@ -563,7 +702,7 @@
       font-weight: 700;
       font-size: 11px;
       padding: 2px 7px;
-      border-radius: 3px;
+      border-radius: 4px;
     }
 
     .status-pill.cancelled {
@@ -578,7 +717,7 @@
       align-items: center;
       gap: 10px;
       border: 1px solid #e5e7eb;
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 8px 10px;
       margin-bottom: 8px;
       font-size: 12px;
@@ -589,7 +728,7 @@
       width: 48px;
       height: 48px;
       object-fit: cover;
-      border-radius: 3px;
+      border-radius: 4px;
       flex-shrink: 0;
     }
 
@@ -602,11 +741,11 @@
     }
 
     .btn-edit {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #7dd3fc;
+      background: #ede9fe;
+      color: #5b21b6;
+      border: 1px solid #c4b5fd;
       padding: 5px 9px;
-      border-radius: 3px;
+      border-radius: 4px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -617,7 +756,7 @@
       color: #b91c1c;
       border: 1px solid #fca5a5;
       padding: 5px 9px;
-      border-radius: 3px;
+      border-radius: 4px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -627,10 +766,10 @@
     .drawer-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.5);
+      background: rgba(15, 23, 42, 0.5);
       display: none;
       justify-content: flex-end;
-      z-index: 200;
+      z-index: 260;
     }
 
     .drawer-overlay.open {
@@ -686,8 +825,8 @@
       height: 24px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
-      color: #18181b;
-      border-radius: 3px;
+      color: #1e1b4b;
+      border-radius: 4px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -733,11 +872,11 @@
 
     .btn-checkout {
       width: 100%;
-      background: #fb641b;
+      background: #6d28d9;
       color: #ffffff;
       border: none;
       padding: 12px;
-      border-radius: 3px;
+      border-radius: 6px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -759,6 +898,13 @@
         <button class="bag-btn" onclick="toggleCart()">Cart (<span id="bag-count">0</span>)</button>
       </div>
     </div>
+
+    <div class="top-quick-row">
+      <button class="quick-tab gold" onclick="document.getElementById('spotlight-section').scrollIntoView({ behavior: 'smooth' })">Top Picks</button>
+      <button class="quick-tab" onclick="filterByDiscount()">Best Offers</button>
+      <button class="quick-tab" onclick="openOrdersModal()">My Orders</button>
+    </div>
+
     <div class="search-row">
       <input type="text" id="search-input" class="search-input" placeholder="Search for watches, bags, shades, perfume, cubes and more..." oninput="applyFilters()" />
     </div>
@@ -771,10 +917,19 @@
     <!-- Promo Banner -->
     <div class="promo-banner">
       <div>
-        <h1>Top Deals on Everyday Essentials</h1>
-        <p>Fast delivery • Easy returns • Best value picks</p>
+        <h1>VELORA Festive & Daily Drop</h1>
+        <p>Fast delivery • Easy returns • Curated store picks</p>
       </div>
-      <button class="promo-cta" onclick="document.getElementById('products-section').scrollIntoView({ behavior: 'smooth' })">VIEW ALL</button>
+      <button class="promo-cta" onclick="document.getElementById('products-section').scrollIntoView({ behavior: 'smooth' })">EXPLORE</button>
+    </div>
+
+    <!-- Spotlight Shelf -->
+    <div class="spotlight-box" id="spotlight-section">
+      <div class="spotlight-header">
+        <h3>Handpicked For You</h3>
+        <span style="font-size:11px;opacity:0.9;">Tap any item</span>
+      </div>
+      <div class="spotlight-grid" id="spotlight-grid"></div>
     </div>
 
     <!-- Products Section -->
@@ -790,6 +945,30 @@
       <div class="product-grid" id="product-grid"></div>
     </div>
   </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Bottom Navigation">
+    <button class="bottom-btn active" id="bnav-home" onclick="goHome()">
+      <span class="bottom-icon">⌂</span>
+      <span>Home</span>
+    </button>
+    <button class="bottom-btn" id="bnav-wish" onclick="openWishlistModal()">
+      <span class="bottom-icon">♥</span>
+      <span>Wishlist (<span id="bnav-wish-count">0</span>)</span>
+    </button>
+    <button class="bottom-btn" id="bnav-orders" onclick="openOrdersModal()">
+      <span class="bottom-icon">📦</span>
+      <span>Orders</span>
+    </button>
+    <button class="bottom-btn" id="bnav-admin" onclick="openAdminModal()">
+      <span class="bottom-icon">⚙</span>
+      <span>Admin</span>
+    </button>
+    <button class="bottom-btn" id="bnav-cart" onclick="toggleCart()">
+      <span class="bottom-icon">🛒</span>
+      <span>Cart (<span id="bnav-bag-count">0</span>)</span>
+    </button>
+  </nav>
 
   <!-- Wishlist Modal -->
   <div class="modal-overlay" id="wishlist-modal" onclick="closeWishlistOnBackdrop(event)">
@@ -1183,6 +1362,7 @@
 
     let products = JSON.parse(localStorage.getItem('velora_products')) || defaultProducts;
     let selectedCategory = "All";
+    let onlyHighDiscount = false;
     let cart = cleanCart(JSON.parse(localStorage.getItem('velora_cart')) || []);
     let wishlist = JSON.parse(localStorage.getItem('velora_wish')) || [];
     let currentUser = null;
@@ -1203,7 +1383,7 @@
 
       const bar = document.getElementById('category-bar');
       bar.innerHTML = [
-        `<button class="cat-pill ${selectedCategory === 'All' ? 'active' : ''}" data-cat="All" onclick="selectCategory('All', this)">All Products</button>`,
+        `<button class="cat-pill ${selectedCategory === 'All' && !onlyHighDiscount ? 'active' : ''}" data-cat="All" onclick="selectCategory('All', this)">All Products</button>`,
         ...cats.map(cat => `
           <button class="cat-pill ${selectedCategory === cat ? 'active' : ''}" data-cat="${cat}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}', this)">${cat}</button>
         `)
@@ -1215,9 +1395,23 @@
       }
     }
 
+    function renderSpotlight() {
+      const spotEl = document.getElementById('spotlight-grid');
+      if (!spotEl) return;
+      const picks = products.slice(0, 4);
+      spotEl.innerHTML = picks.map(p => `
+        <div class="spot-card" onclick="openProductModal(${p.id})">
+          <img src="${p.img}" alt="${p.name}">
+          <div class="spot-title">${p.name}</div>
+          <div class="spot-price">₹${Number(p.price || 0).toLocaleString('en-IN')}</div>
+        </div>
+      `).join('');
+    }
+
     function saveProducts() {
       localStorage.setItem('velora_products', JSON.stringify(products));
       renderCategoryBar();
+      renderSpotlight();
       applyFilters();
       renderAdminProducts();
       renderWishlistItems();
@@ -1231,11 +1425,23 @@
       document.getElementById('checkout-error').innerText = msg;
     }
 
-    function renderAuthHeader() {
+    function syncCounters() {
       const bagCount = cart.reduce((sum, item) => sum + item.qty, 0);
+      const wEl = document.getElementById('wish-count');
+      const bEl = document.getElementById('bag-count');
+      const bwEl = document.getElementById('bnav-wish-count');
+      const bbEl = document.getElementById('bnav-bag-count');
+      if (wEl) wEl.innerText = wishlist.length;
+      if (bEl) bEl.innerText = bagCount;
+      if (bwEl) bwEl.innerText = wishlist.length;
+      if (bbEl) bbEl.innerText = bagCount;
+    }
+
+    function renderAuthHeader() {
       const authArea = document.getElementById('auth-area');
       const wishBtn = `<button class="nav-btn" onclick="openWishlistModal()">Wishlist (<span id="wish-count">${wishlist.length}</span>)</button>`;
       const adminBtn = `<button class="admin-btn" onclick="openAdminModal()">Admin</button>`;
+      const bagCount = cart.reduce((sum, item) => sum + item.qty, 0);
       const bagBtn = `<button class="bag-btn" onclick="toggleCart()">Cart (<span id="bag-count">${bagCount}</span>)</button>`;
 
       if (currentUser) {
@@ -1256,6 +1462,7 @@
           ${bagBtn}
         `;
       }
+      syncCounters();
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -1618,14 +1825,34 @@
     }
 
     /* Catalog & Filter Functions */
+    function goHome() {
+      onlyHighDiscount = false;
+      resetFilters();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterByDiscount() {
+      onlyHighDiscount = !onlyHighDiscount;
+      renderCategoryBar();
+      document.getElementById('section-heading').innerText = onlyHighDiscount
+        ? "Best Discount Deals (30%+ Off)"
+        : (selectedCategory === "All" ? "Trending Products" : selectedCategory);
+      applyFilters();
+      document.getElementById('products-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
     function resetFilters() {
+      onlyHighDiscount = false;
       document.getElementById('search-input').value = "";
       document.getElementById('sort-filter').value = "default";
-      const allPill = document.querySelector('.cat-pill[data-cat="All"]');
-      selectCategory("All", allPill);
+      selectedCategory = "All";
+      renderCategoryBar();
+      document.getElementById('section-heading').innerText = "Trending Products";
+      applyFilters();
     }
 
     function selectCategory(cat, btnEl) {
+      onlyHighDiscount = false;
       selectedCategory = cat;
       document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
@@ -1640,7 +1867,11 @@
       let filtered = products.filter(p => {
         const matchSearch = p.name.toLowerCase().includes(queryText) || (p.category || "").toLowerCase().includes(queryText);
         const matchCategory = selectedCategory === 'All' || p.category === selectedCategory;
-        return matchSearch && matchCategory;
+        const mrpVal = Number(p.mrp) || Number(p.price) || 0;
+        const priceVal = Number(p.price) || 0;
+        const disc = mrpVal > priceVal ? Math.round(((mrpVal - priceVal) / mrpVal) * 100) : 0;
+        const matchDeal = !onlyHighDiscount || disc >= 30;
+        return matchSearch && matchCategory && matchDeal;
       });
 
       if (sort === 'low-high') {
@@ -1985,6 +2216,8 @@
     window.handleLogin = handleLogin;
     window.handleSignup = handleSignup;
     window.logoutUser = logoutUser;
+    window.goHome = goHome;
+    window.filterByDiscount = filterByDiscount;
     window.resetFilters = resetFilters;
     window.selectCategory = selectCategory;
     window.applyFilters = applyFilters;
@@ -2007,6 +2240,7 @@
     window.closeOrdersOnBackdrop = closeOrdersOnBackdrop;
 
     renderCategoryBar();
+    renderSpotlight();
     renderAuthHeader();
     applyFilters();
     saveAndRenderCart();
