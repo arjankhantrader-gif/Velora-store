@@ -58,7 +58,7 @@
 
     /* Hero Section */
     .hero {
-      min-height: 82vh;
+      min-height: 75vh;
       background: linear-gradient(rgba(0,0,0,0.58), rgba(0,0,0,0.58)),
                   url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
       color: #ffffff;
@@ -105,16 +105,16 @@
       text-decoration: none;
     }
 
-    /* Featured Collection */
+    /* Collection Section */
     .section {
-      padding: 60px 24px;
+      padding: 50px 24px;
       max-width: 1100px;
       margin: auto;
     }
 
     .section-title {
       text-align: center;
-      margin-bottom: 36px;
+      margin-bottom: 26px;
     }
 
     .section-title h2 {
@@ -127,6 +127,40 @@
       font-style: italic;
       color: #4a4a4a;
       font-size: 15px;
+    }
+
+    /* Search, Filter & Sort Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      background: #fff;
+      padding: 14px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 12px;
+      border: 1px solid #d5cebf;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .filter-select {
+      padding: 10px 12px;
+      border: 1px solid #d5cebf;
+      border-radius: 4px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
     }
 
     .product-grid {
@@ -154,7 +188,14 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+    }
+
+    .card-cat {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #8c7a53;
     }
 
     .card-title {
@@ -170,7 +211,7 @@
     .card-actions {
       display: flex;
       gap: 8px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
 
     .btn-bag {
@@ -196,6 +237,13 @@
     .btn-wish.active {
       color: #c0392b;
       border-color: #c0392b;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #666;
+      grid-column: 1 / -1;
+      padding: 30px 0;
     }
 
     /* Cart Drawer */
@@ -299,12 +347,30 @@
     <a href="#collection" class="btn-primary">SHOP NOW</a>
   </section>
 
-  <!-- Featured Collection -->
+  <!-- Collection -->
   <section class="section" id="collection">
     <div class="section-title">
       <h2>Featured Collection</h2>
       <p>Elevated essentials for everyday style.</p>
     </div>
+
+    <!-- Search, Filter & Sort -->
+    <div class="controls">
+      <input type="text" id="search-input" class="search-input" placeholder="Search products..." oninput="applyFilters()" />
+      <select id="category-filter" class="filter-select" onchange="applyFilters()">
+        <option value="All">All Categories</option>
+        <option value="Watches">Watches</option>
+        <option value="Bags">Bags</option>
+        <option value="Accessories">Accessories</option>
+        <option value="Fragrance">Fragrance</option>
+      </select>
+      <select id="sort-filter" class="filter-select" onchange="applyFilters()">
+        <option value="default">Sort: Featured</option>
+        <option value="low-high">Price: Low to High</option>
+        <option value="high-low">Price: High to Low</option>
+      </select>
+    </div>
+
     <div class="product-grid" id="product-grid"></div>
   </section>
 
@@ -330,23 +396,51 @@
 
   <script>
     const products = [
-      { id: 1, name: "Minimalist White Watch", price: 3499, img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80" },
-      { id: 2, name: "Quilted Leather Bag", price: 5999, img: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80" },
-      { id: 3, name: "Classic Aviator Shades", price: 1899, img: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80" },
-      { id: 4, name: "Signature Perfume", price: 2799, img: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80" }
+      { id: 1, name: "Minimalist White Watch", category: "Watches", price: 3499, img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80" },
+      { id: 2, name: "Quilted Leather Bag", category: "Bags", price: 5999, img: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80" },
+      { id: 3, name: "Classic Aviator Shades", category: "Accessories", price: 1899, img: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80" },
+      { id: 4, name: "Signature Perfume", category: "Fragrance", price: 2799, img: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80" },
+      { id: 5, name: "Chronograph Black Watch", category: "Watches", price: 4499, img: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80" },
+      { id: 6, name: "Leather Tote Bag", category: "Bags", price: 4999, img: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80" }
     ];
 
     let cart = JSON.parse(localStorage.getItem('velora_cart')) || [];
     let wishlist = JSON.parse(localStorage.getItem('velora_wish')) || [];
 
-    function renderProducts() {
+    function applyFilters() {
+      const query = document.getElementById('search-input').value.toLowerCase();
+      const category = document.getElementById('category-filter').value;
+      const sort = document.getElementById('sort-filter').value;
+
+      let filtered = products.filter(p => {
+        const matchSearch = p.name.toLowerCase().includes(query);
+        const matchCategory = category === 'All' || p.category === category;
+        return matchSearch && matchCategory;
+      });
+
+      if (sort === 'low-high') {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (sort === 'high-low') {
+        filtered.sort((a, b) => b.price - a.price);
+      }
+
+      renderProducts(filtered);
+    }
+
+    function renderProducts(list) {
       const grid = document.getElementById('product-grid');
-      grid.innerHTML = products.map(p => {
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="empty-msg">Koi product nahi mila.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
         const isWished = wishlist.includes(p.id);
         return `
           <div class="card">
             <img src="${p.img}" alt="${p.name}">
             <div class="card-body">
+              <div class="card-cat">${p.category}</div>
               <div class="card-title">${p.name}</div>
               <div class="card-price">₹${p.price.toLocaleString('en-IN')}</div>
               <div class="card-actions">
@@ -382,7 +476,7 @@
         wishlist.push(id);
       }
       localStorage.setItem('velora_wish', JSON.stringify(wishlist));
-      renderProducts();
+      applyFilters();
     }
 
     function saveAndRenderCart() {
@@ -425,7 +519,7 @@
       alert('Checkout page agle step mein banayenge!');
     }
 
-    renderProducts();
+    applyFilters();
     saveAndRenderCart();
   </script>
 </body>
