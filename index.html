@@ -859,6 +859,33 @@
       cursor: not-allowed;
     }
 
+    .btn-google {
+      width: 100%;
+      background: #ffffff;
+      color: #1e1b4b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-family: inherit;
+    }
+
+    .btn-google:hover {
+      background: #f8fafc;
+    }
+
+    .btn-google:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     .btn-secondary {
       background: #f1f5f9;
       color: #1e293b;
@@ -1353,6 +1380,11 @@
             </div>
             <button type="submit" class="auth-submit" id="signup-btn">CREATE ACCOUNT</button>
           </form>
+
+          <div style="text-align:center;font-size:11px;color:#64748b;margin:12px 0 6px;">— YA —</div>
+          <button type="button" class="btn-google" id="google-login-btn" onclick="handleGoogleLogin()">
+            <span style="font-weight:800;color:#4285F4;">G</span> Continue with Google
+          </button>
         </div>
       </div>
     </section>
@@ -1729,7 +1761,9 @@
       signInWithEmailAndPassword,
       signOut,
       onAuthStateChanged,
-      updateProfile
+      updateProfile,
+      GoogleAuthProvider,
+      signInWithPopup
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
     import {
       getFirestore,
@@ -2722,6 +2756,27 @@
       }
     }
 
+    async function handleGoogleLogin() {
+      setAuthError("");
+      const btn = document.getElementById('google-login-btn');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "SIGNING IN...";
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        renderProfilePage();
+      } catch (err) {
+        setAuthError(err.message || "Google Sign-In mein dikkat aayi.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span style="font-weight:800;color:#4285F4;">G</span> Continue with Google';
+        }
+      }
+    }
+
     async function logoutUser() {
       try {
         await signOut(auth);
@@ -3198,6 +3253,7 @@
     window.switchAuthTab = switchAuthTab;
     window.handleLogin = handleLogin;
     window.handleSignup = handleSignup;
+    window.handleGoogleLogin = handleGoogleLogin;
     window.logoutUser = logoutUser;
     window.goHome = goHome;
     window.filterByDiscount = filterByDiscount;
