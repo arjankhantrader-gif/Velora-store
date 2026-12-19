@@ -88,6 +88,14 @@
       cursor: pointer;
     }
 
+    .home-only-header {
+      display: block;
+    }
+
+    body:not(.page-home-active) .home-only-header {
+      display: none;
+    }
+
     .top-quick-row {
       max-width: 1240px;
       margin: 10px auto 0;
@@ -130,7 +138,7 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
 
-    /* Category Strip */
+    /* Category Strip (Home only) */
     .category-bar {
       background: #ffffff;
       border-bottom: 1px solid #e2e8f0;
@@ -139,6 +147,10 @@
       gap: 9px;
       overflow-x: auto;
       justify-content: flex-start;
+    }
+
+    body:not(.page-home-active) .category-bar {
+      display: none;
     }
 
     .cat-pill {
@@ -208,6 +220,28 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .detail-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .detail-mini-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .detail-mini-card span {
+      display: block;
+      color: #64748b;
+      font-size: 11px;
+      margin-bottom: 2px;
     }
 
     /* Trust Highlights Strip */
@@ -1056,9 +1090,9 @@
     }
   </style>
 </head>
-<body>
+<body class="page-home-active">
 
-  <!-- Header (Cart stays on top) -->
+  <!-- Header -->
   <header>
     <div class="header-top">
       <div class="brand-box" onclick="navigateTo('home')">
@@ -1071,17 +1105,19 @@
       </div>
     </div>
 
-    <div class="top-quick-row">
-      <button class="quick-tab gold" onclick="navigateTo('home'); setTimeout(() => document.getElementById('spotlight-section')?.scrollIntoView({ behavior: 'smooth' }), 40)">Top Picks</button>
-      <button class="quick-tab" onclick="filterByDiscount()">Best Offers</button>
-    </div>
+    <div class="home-only-header">
+      <div class="top-quick-row">
+        <button class="quick-tab gold" onclick="navigateTo('home'); setTimeout(() => document.getElementById('spotlight-section')?.scrollIntoView({ behavior: 'smooth' }), 40)">Top Picks</button>
+        <button class="quick-tab" onclick="filterByDiscount()">Best Offers</button>
+      </div>
 
-    <div class="search-row">
-      <input type="text" id="search-input" class="search-input" placeholder="Search for watches, bags, shades, perfume, cubes and more..." oninput="if(currentPage !== 'home') navigateTo('home'); applyFilters();" />
+      <div class="search-row">
+        <input type="text" id="search-input" class="search-input" placeholder="Search for watches, bags, shades, perfume, cubes and more..." oninput="applyFilters();" />
+      </div>
     </div>
   </header>
 
-  <!-- Category Pills -->
+  <!-- Category Pills (Home only) -->
   <div class="category-bar" id="category-bar"></div>
 
   <div class="container">
@@ -1158,15 +1194,34 @@
         </div>
 
         <div id="profile-logged-in-view" style="display:none;">
-          <div class="summary-box" style="margin-bottom:14px;">
-            <div><strong>Name:</strong> <span id="profile-page-name">-</span></div>
-            <div><strong>Email:</strong> <span id="profile-page-email">-</span></div>
-            <div><strong>Seller Shop:</strong> <span id="profile-page-shop">Not a seller yet</span></div>
-            <div><strong>Saved Wishlist Items:</strong> <span id="profile-page-wish">0</span></div>
+          <div class="detail-grid-2">
+            <div class="detail-mini-card">
+              <span>Account Name</span>
+              <strong id="profile-page-name">-</strong>
+            </div>
+            <div class="detail-mini-card">
+              <span>Email Address</span>
+              <strong id="profile-page-email">-</strong>
+            </div>
+            <div class="detail-mini-card">
+              <span>Seller Shop</span>
+              <strong id="profile-page-shop">Not created yet</strong>
+            </div>
+            <div class="detail-mini-card">
+              <span>Saved Wishlist</span>
+              <strong id="profile-page-wish">0 items</strong>
+            </div>
           </div>
+
+          <div class="summary-box" style="margin-bottom:14px;">
+            <div><strong>Saved Delivery Address:</strong> <span id="profile-saved-addr">Not saved yet</span></div>
+            <div><strong>Saved Phone:</strong> <span id="profile-saved-phone">-</span></div>
+          </div>
+
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="auth-submit" style="flex:1;" onclick="navigateTo('seller')">SELLER ACCOUNT</button>
             <button class="btn-secondary" onclick="navigateTo('orders')">MY ORDERS</button>
+            <button class="btn-secondary" onclick="navigateTo('wishlist')">MY WISHLIST</button>
             <button class="btn-del" style="padding:10px 14px;" onclick="logoutUser()">Logout</button>
           </div>
         </div>
@@ -1219,13 +1274,28 @@
 
         <div class="auth-error" id="seller-error"></div>
 
-        <!-- Step 1: Register / Edit Seller Shop Profile -->
+        <div class="detail-grid-2">
+          <div class="detail-mini-card">
+            <span>Active Shop</span>
+            <strong id="seller-stat-shop">None</strong>
+          </div>
+          <div class="detail-mini-card">
+            <span>Owner & Phone</span>
+            <strong id="seller-stat-owner">-</strong>
+          </div>
+          <div class="detail-mini-card">
+            <span>Pickup Location</span>
+            <strong id="seller-stat-city">-</strong>
+          </div>
+          <div class="detail-mini-card">
+            <span>My Listed Items</span>
+            <strong id="seller-stat-count">0</strong>
+          </div>
+        </div>
+
         <div class="summary-box" style="margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div>
-              <strong>Active Seller Account:</strong>
-              <span id="active-seller-summary">Koi seller account select/create nahi hua hai</span>
-            </div>
+            <strong>Switch Seller Account:</strong>
             <select id="seller-switcher" class="sort-select" onchange="switchActiveSeller(this.value)">
               <option value="">-- Select Seller Account --</option>
             </select>
@@ -1257,7 +1327,6 @@
           <button type="submit" class="auth-submit">SAVE SELLER ACCOUNT</button>
         </form>
 
-        <!-- Step 2: Add Product Under Active Seller -->
         <div id="seller-product-panel" style="display:none;border-top:1px solid #e2e8f0;padding-top:14px;">
           <h4 style="font-size:13px;margin-bottom:8px;">Add Product to Sell on VELORA</h4>
           <form class="auth-form" id="seller-add-product-form" onsubmit="addSellerProduct(event)" style="margin-bottom:16px;">
@@ -1320,6 +1389,21 @@
         </div>
 
         <div id="admin-dashboard" style="display:none;">
+          <div class="detail-grid-2">
+            <div class="detail-mini-card">
+              <span>Total Catalog Products</span>
+              <strong id="admin-stat-products">0</strong>
+            </div>
+            <div class="detail-mini-card">
+              <span>Registered Sellers</span>
+              <strong id="admin-stat-sellers">0</strong>
+            </div>
+            <div class="detail-mini-card">
+              <span>Total Orders</span>
+              <strong id="admin-stat-orders">0</strong>
+            </div>
+          </div>
+
           <div class="auth-tabs">
             <button class="auth-tab active" id="admin-tab-products" onclick="switchAdminTab('products')">Products</button>
             <button class="auth-tab" id="admin-tab-orders" onclick="switchAdminTab('orders')">All Orders & Labels</button>
@@ -1407,7 +1491,7 @@
     <section id="page-wishlist" class="page-view">
       <div class="subpage-card">
         <div class="subpage-top">
-          <h2 class="subpage-title">My Wishlist</h2>
+          <h2 class="subpage-title">My Wishlist (<span id="wish-page-count">0</span>)</h2>
           <button class="back-home-btn" onclick="navigateTo('home')">← Back to Home</button>
         </div>
         <div id="wishlist-items"></div>
@@ -1418,7 +1502,7 @@
     <section id="page-orders" class="page-view">
       <div class="subpage-card">
         <div class="subpage-top">
-          <h2 class="subpage-title">My Orders</h2>
+          <h2 class="subpage-title">My Orders (<span id="orders-page-count">0</span>)</h2>
           <button class="back-home-btn" onclick="navigateTo('home')">← Back to Home</button>
         </div>
         <div id="orders-list">
@@ -1685,6 +1769,8 @@
         activeProductId = Number(productId);
       }
 
+      document.body.classList.toggle("page-home-active", targetPage === "home");
+
       document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
       const activeSection = document.getElementById(`page-${targetPage}`);
       if (activeSection) activeSection.classList.add('active');
@@ -1843,7 +1929,9 @@
         document.getElementById('profile-page-shop').innerText = activeSeller
           ? `${activeSeller.shopName} (${activeSeller.city})`
           : "Not created yet";
-        document.getElementById('profile-page-wish').innerText = wishlist.length;
+        document.getElementById('profile-page-wish').innerText = `${wishlist.length} items`;
+        document.getElementById('profile-saved-addr').innerText = savedAddress?.address || "Not saved yet";
+        document.getElementById('profile-saved-phone').innerText = savedAddress?.phone || "-";
       } else {
         heading.innerText = "Login / Sign Up";
         loggedInBox.style.display = "none";
@@ -1863,7 +1951,6 @@
     function renderSellerPage() {
       document.getElementById('seller-error').innerText = "";
       const switcher = document.getElementById('seller-switcher');
-      const summaryEl = document.getElementById('active-seller-summary');
       const prodPanel = document.getElementById('seller-product-panel');
 
       if (sellers.length && !activeSellerId) {
@@ -1877,7 +1964,11 @@
 
       const active = getActiveSeller();
       if (active) {
-        summaryEl.innerText = `${active.shopName} • Owner: ${active.ownerName} • Pickup: ${active.city}`;
+        const mine = products.filter(p => String(p.sellerId) === String(active.id));
+        document.getElementById('seller-stat-shop').innerText = active.shopName;
+        document.getElementById('seller-stat-owner').innerText = `${active.ownerName} • ${active.phone}`;
+        document.getElementById('seller-stat-city').innerText = active.city;
+        document.getElementById('seller-stat-count').innerText = `${mine.length} products`;
         prodPanel.style.display = "block";
         if (!document.getElementById('seller-shop-name').value) {
           document.getElementById('seller-shop-name').value = active.shopName;
@@ -1886,7 +1977,10 @@
           document.getElementById('seller-city').value = active.city;
         }
       } else {
-        summaryEl.innerText = "Pehle apna Seller Account banayein.";
+        document.getElementById('seller-stat-shop').innerText = "Not Created";
+        document.getElementById('seller-stat-owner').innerText = "-";
+        document.getElementById('seller-stat-city').innerText = "-";
+        document.getElementById('seller-stat-count').innerText = "0";
         prodPanel.style.display = "none";
       }
 
@@ -2004,7 +2098,7 @@
         <div class="admin-row">
           <div>
             <strong>${p.name}</strong> • <span style="color:#64748b;">${p.category}</span><br>
-            <span>₹${Number(p.price).toLocaleString('en-IN')}</span> • <span style="color:#4338ca;font-size:11px;">${p.sellerShop}</span>
+            <span>₹${Number(p.price).toLocaleString('en-IN')}</span> • <span style="color:#4338ca;font-size:11px;">${p.sellerShop} (${p.sellerCity || ''})</span>
           </div>
           <div class="admin-actions">
             <button class="btn-del" onclick="deleteProduct(${p.id})">Delete</button>
@@ -2218,9 +2312,12 @@
     /* Wishlist Page */
     function renderWishlistItems() {
       const container = document.getElementById('wishlist-items');
+      const countEl = document.getElementById('wish-page-count');
       const savedProducts = products.filter(p => wishlist.includes(p.id));
+      if (countEl) countEl.innerText = savedProducts.length;
+
       if (!savedProducts.length) {
-        container.innerHTML = '<p style="font-size:13px;color:#64748b;">Aapki wishlist abhi khali hai. Kisi product par ♥ dabayein.</p>';
+        container.innerHTML = '<p style="font-size:13px;color:#64748b;">Aapki wishlist abhi khali hai. Home page par kisi product par ♥ dabayein.</p>';
         return;
       }
 
@@ -2231,7 +2328,7 @@
             <img src="${p.img}" alt="${p.name}" style="cursor:pointer;" onclick="openProductPage(${p.id})">
             <div style="flex:1;cursor:pointer;" onclick="openProductPage(${p.id})">
               <strong>${p.name}</strong> • <span style="color:#64748b;">${p.category || 'General'}</span><br>
-              <span style="color:#475569;">₹${Number(p.price || 0).toLocaleString('en-IN')}</span>
+              <span style="color:#4338ca;font-size:11px;">Seller: ${p.sellerShop || 'VELORA Official'}</span> • <span style="color:#475569;">₹${Number(p.price || 0).toLocaleString('en-IN')}</span>
               ${!available ? `<span class="out-stock-tag">Out of Stock</span>` : ''}
             </div>
             <div class="wish-actions">
@@ -2249,6 +2346,9 @@
       document.getElementById('admin-lock-box').style.display = isAdminUnlocked ? 'none' : 'block';
       document.getElementById('admin-dashboard').style.display = isAdminUnlocked ? 'block' : 'none';
       if (isAdminUnlocked) {
+        document.getElementById('admin-stat-products').innerText = `${products.length} items`;
+        document.getElementById('admin-stat-sellers').innerText = `${sellers.length} shops`;
+        document.getElementById('admin-stat-orders').innerText = `${allAdminOrders.length} orders`;
         renderAdminProducts();
         loadAdminOrders();
       }
@@ -2380,6 +2480,7 @@
     function renderAdminProducts() {
       const el = document.getElementById('admin-products-list');
       if (!el) return;
+      document.getElementById('admin-stat-products').innerText = `${products.length} items`;
       if (!products.length) {
         el.innerHTML = '<p style="font-size:12px;color:#64748b;">Koi product nahi hai.</p>';
         return;
@@ -2408,6 +2509,7 @@
       try {
         const snap = await getDocs(collection(db, "orders"));
         allAdminOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        document.getElementById('admin-stat-orders').innerText = `${allAdminOrders.length} orders`;
         renderAdminOrders();
       } catch (err) {
         el.innerHTML = `<p style="font-size:12px;color:#dc2626;">${err.message || "Orders load nahi ho sake."}</p>`;
@@ -2934,7 +3036,9 @@
 
     async function loadOrdersPage() {
       const listEl = document.getElementById('orders-list');
+      const countEl = document.getElementById('orders-page-count');
       if (!currentUser) {
+        if (countEl) countEl.innerText = "0";
         listEl.innerHTML = `
           <p style="font-size:13px;color:#475569;margin-bottom:10px;">Orders dekhne ke liye pehle Login karein.</p>
           <button class="auth-submit" onclick="navigateTo('profile')">GO TO LOGIN / PROFILE PAGE</button>
@@ -2949,10 +3053,12 @@
         const snap = await getDocs(q);
         if (snap.empty) {
           allUserOrders = [];
+          if (countEl) countEl.innerText = "0";
           listEl.innerHTML = '<p style="font-size:13px;color:#64748b;">Aapne abhi tak koi order place nahi kiya hai.</p>';
           return;
         }
         allUserOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (countEl) countEl.innerText = allUserOrders.length;
         listEl.innerHTML = allUserOrders.map(o => {
           const itemsText = (o.items || []).map(it => `${it.name} (${it.variant || "Standard"}) × ${it.qty}`).join(', ');
           const status = o.status || 'Order Placed';
@@ -2968,7 +3074,7 @@
               </div>
               <div style="color:#475569;margin-bottom:4px;">${itemsText}</div>
               <div style="font-weight:700;">Total: ₹${Number(o.totalAmount || 0).toLocaleString('en-IN')}${o.couponCode ? ` (${o.couponCode})` : ''} • ${o.paymentMethod || 'COD'}</div>
-              <div style="color:#64748b;font-size:11px;margin-top:3px;">Deliver to: ${o.address || ''}</div>
+              <div style="color:#64748b;font-size:11px;margin-top:3px;">Deliver to: ${o.customerName || ''} (${o.phone || ''}) — ${o.address || ''}</div>
               ${status === 'Order Placed' ? `<div style="margin-top:8px;"><button class="btn-del" onclick="cancelUserOrder('${o.id}')">Cancel Order</button></div>` : ''}
             </div>
           `;
