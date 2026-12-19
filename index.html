@@ -42,6 +42,7 @@
     .brand-box {
       display: flex;
       flex-direction: column;
+      cursor: pointer;
     }
 
     .logo {
@@ -165,6 +166,73 @@
       max-width: 1240px;
       margin: 12px auto 24px;
       padding: 0 12px;
+    }
+
+    .page-view {
+      display: none;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    .subpage-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(30, 27, 75, 0.08);
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .subpage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .subpage-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e1b4b;
+    }
+
+    .back-home-btn {
+      background: #ede9fe;
+      color: #4338ca;
+      border: 1px solid #c4b5fd;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Dedicated Product Page Layout */
+    .product-page-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .product-page-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      display: block;
+    }
+
+    .product-page-details {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
     }
 
     /* Promo Banner */
@@ -488,85 +556,7 @@
       line-height: 1;
     }
 
-    /* Modals */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 14px;
-      z-index: 250;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #ffffff;
-      width: 100%;
-      max-width: 640px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: 10px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      position: relative;
-    }
-
-    .panel-modal-box {
-      background: #ffffff;
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: 10px;
-      padding: 20px;
-      position: relative;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    }
-
-    .admin-modal-box {
-      background: #ffffff;
-      width: 100%;
-      max-width: 620px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: 10px;
-      padding: 20px;
-      position: relative;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: #ffffff;
-      border: 1px solid #d1d5db;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      font-size: 18px;
-      cursor: pointer;
-      z-index: 2;
-    }
-
-    .modal-img {
-      width: 100%;
-      height: 260px;
-      object-fit: cover;
-    }
-
-    .modal-info {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    /* Form & Card Elements inside Page Views */
     .option-group {
       display: flex;
       flex-direction: column;
@@ -863,8 +853,8 @@
   <!-- Header (Cart stays on top) -->
   <header>
     <div class="header-top">
-      <div class="brand-box">
-        <a href="#" class="logo">VELORA</a>
+      <div class="brand-box" onclick="navigateTo('home')">
+        <a href="?page=home" class="logo" onclick="event.preventDefault(); navigateTo('home')">VELORA</a>
         <span>Explore <span>Plus</span></span>
       </div>
       <div class="top-right-actions">
@@ -874,12 +864,12 @@
     </div>
 
     <div class="top-quick-row">
-      <button class="quick-tab gold" onclick="document.getElementById('spotlight-section').scrollIntoView({ behavior: 'smooth' })">Top Picks</button>
+      <button class="quick-tab gold" onclick="navigateTo('home'); setTimeout(() => document.getElementById('spotlight-section')?.scrollIntoView({ behavior: 'smooth' }), 40)">Top Picks</button>
       <button class="quick-tab" onclick="filterByDiscount()">Best Offers</button>
     </div>
 
     <div class="search-row">
-      <input type="text" id="search-input" class="search-input" placeholder="Search for watches, bags, shades, perfume, cubes and more..." oninput="applyFilters()" />
+      <input type="text" id="search-input" class="search-input" placeholder="Search for watches, bags, shades, perfume, cubes and more..." oninput="if(currentPage !== 'home') navigateTo('home'); applyFilters();" />
     </div>
   </header>
 
@@ -887,36 +877,268 @@
   <div class="category-bar" id="category-bar"></div>
 
   <div class="container">
-    <!-- Promo Banner -->
-    <div class="promo-banner">
-      <div>
-        <h1>VELORA Festive & Daily Drop</h1>
-        <p>Fast delivery • Easy returns • Curated store picks</p>
+    <!-- PAGE 1: HOME -->
+    <section id="page-home" class="page-view active">
+      <div class="promo-banner">
+        <div>
+          <h1>VELORA Festive & Daily Drop</h1>
+          <p>Fast delivery • Easy returns • Curated store picks</p>
+        </div>
+        <button class="promo-cta" onclick="document.getElementById('products-section').scrollIntoView({ behavior: 'smooth' })">EXPLORE</button>
       </div>
-      <button class="promo-cta" onclick="document.getElementById('products-section').scrollIntoView({ behavior: 'smooth' })">EXPLORE</button>
-    </div>
 
-    <!-- Spotlight Shelf -->
-    <div class="spotlight-box" id="spotlight-section">
-      <div class="spotlight-header">
-        <h3>Handpicked For You</h3>
-        <span style="font-size:11px;opacity:0.9;">Tap any item</span>
+      <div class="spotlight-box" id="spotlight-section">
+        <div class="spotlight-header">
+          <h3>Handpicked For You</h3>
+          <span style="font-size:11px;opacity:0.9;">Tap to open product page</span>
+        </div>
+        <div class="spotlight-grid" id="spotlight-grid"></div>
       </div>
-      <div class="spotlight-grid" id="spotlight-grid"></div>
-    </div>
 
-    <!-- Products Section -->
-    <div id="products-section">
-      <div class="section-bar">
-        <h2 id="section-heading">Trending Products</h2>
-        <select id="sort-filter" class="sort-select" onchange="applyFilters()">
-          <option value="default">Sort: Popularity</option>
-          <option value="low-high">Price: Low to High</option>
-          <option value="high-low">Price: High to Low</option>
-        </select>
+      <div id="products-section">
+        <div class="section-bar">
+          <h2 id="section-heading">Trending Products</h2>
+          <select id="sort-filter" class="sort-select" onchange="applyFilters()">
+            <option value="default">Sort: Popularity</option>
+            <option value="low-high">Price: Low to High</option>
+            <option value="high-low">Price: High to Low</option>
+          </select>
+        </div>
+        <div class="product-grid" id="product-grid"></div>
       </div>
-      <div class="product-grid" id="product-grid"></div>
-    </div>
+    </section>
+
+    <!-- PAGE 2: DEDICATED PRODUCT PAGE -->
+    <section id="page-product" class="page-view">
+      <div class="subpage-card">
+        <div class="subpage-top">
+          <h2 class="subpage-title">Product Details</h2>
+          <button class="back-home-btn" onclick="navigateTo('home')">← Back to Home</button>
+        </div>
+        <div id="product-page-content"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: PROFILE / LOGIN / SIGNUP PAGE -->
+    <section id="page-profile" class="page-view">
+      <div class="subpage-card">
+        <div class="subpage-top">
+          <h2 class="subpage-title" id="profile-page-heading">Account & Profile</h2>
+          <button class="back-home-btn" onclick="navigateTo('home')">← Back to Home</button>
+        </div>
+
+        <!-- Logged-In Profile View -->
+        <div id="profile-logged-in-view" style="display:none;">
+          <div class="summary-box" style="margin-bottom:14px;">
+            <div><strong>Name:</strong> <span id="profile-page-name">-</span></div>
+            <div><strong>Email:</strong> <span id="profile-page-email">-</span></div>
+            <div><strong>Saved Wishlist Items:</strong> <span id="profile-page-wish">0</span></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="auth-submit" style="flex:1;" onclick="navigateTo('orders')">MY ORDERS</button>
+            <button class="btn-secondary" onclick="navigateTo('wishlist')">MY WISHLIST</button>
+            <button class="btn-del" style="padding:10px 14px;" onclick="logoutUser()">Logout</button>
+          </div>
+        </div>
+
+        <!-- Logged-Out Login / Signup View -->
+        <div id="profile-auth-view">
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+            <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
+          </div>
+          <div class="auth-error" id="auth-error"></div>
+
+          <form class="auth-form" id="login-form" onsubmit="handleLogin(event)">
+            <div class="option-group">
+              <label for="login-email">Email</label>
+              <input type="email" id="login-email" class="auth-input" placeholder="Enter your email" required />
+            </div>
+            <div class="option-group">
+              <label for="login-password">Password</label>
+              <input type="password" id="login-password" class="auth-input" placeholder="Enter password" required />
+            </div>
+            <button type="submit" class="auth-submit" id="login-btn">LOGIN</button>
+          </form>
+
+          <form class="auth-form" id="signup-form" style="display:none;" onsubmit="handleSignup(event)">
+            <div class="option-group">
+              <label for="signup-name">Full Name</label>
+              <input type="text" id="signup-name" class="auth-input" placeholder="Enter your name" required />
+            </div>
+            <div class="option-group">
+              <label for="signup-email">Email</label>
+              <input type="email" id="signup-email" class="auth-input" placeholder="Enter email address" required />
+            </div>
+            <div class="option-group">
+              <label for="signup-password">Password</label>
+              <input type="password" id="signup-password" class="auth-input" placeholder="Create password (min 6 chars)" minlength="6" required />
+            </div>
+            <button type="submit" class="auth-submit" id="signup-btn">CREATE ACCOUNT</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: ADMIN PAGE -->
+    <section id="page-admin" class="page-view">
+      <div class="subpage-card">
+        <div class="subpage-top">
+          <h2 class="subpage-title">VELORA Admin Page</h2>
+          <button class="back-home-btn" onclick="navigateTo('home')">← Back to Home</button>
+        </div>
+
+        <div id="admin-lock-box">
+          <p style="font-size:12px;color:#475569;margin-bottom:10px;">Admin page unlock karne ke liye passcode daalein (default: <code>velora-admin</code>).</p>
+          <div class="auth-error" id="admin-lock-error"></div>
+          <form class="auth-form" onsubmit="unlockAdmin(event)">
+            <input type="password" id="admin-pass-input" class="auth-input" placeholder="Enter admin passcode" required />
+            <button type="submit" class="auth-submit">UNLOCK ADMIN PAGE</button>
+          </form>
+        </div>
+
+        <div id="admin-dashboard" style="display:none;">
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="admin-tab-products" onclick="switchAdminTab('products')">Products</button>
+            <button class="auth-tab" id="admin-tab-orders" onclick="switchAdminTab('orders')">All Orders</button>
+          </div>
+
+          <div id="admin-section-products">
+            <h4 id="admin-form-title" style="font-size:13px;margin-bottom:8px;">Add New Product</h4>
+            <form class="auth-form" id="add-product-form" onsubmit="saveProductForm(event)" style="margin-bottom:16px;">
+              <input type="hidden" id="edit-prod-id" />
+              <div class="option-group">
+                <label for="new-prod-name">Product Name</label>
+                <input type="text" id="new-prod-name" class="auth-input" placeholder="e.g. Speedcube 4x4" required />
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div class="option-group">
+                  <label for="new-prod-cat">Category</label>
+                  <input type="text" id="new-prod-cat" list="category-suggestions" class="auth-input" placeholder="e.g. Toys & Puzzles" required />
+                  <datalist id="category-suggestions"></datalist>
+                </div>
+                <div class="option-group">
+                  <label for="new-prod-rating">Rating</label>
+                  <input type="text" id="new-prod-rating" class="auth-input" value="4.5 ★" required />
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                <div class="option-group">
+                  <label for="new-prod-price">Selling Price (₹)</label>
+                  <input type="number" id="new-prod-price" class="auth-input" min="1" placeholder="1499" required />
+                </div>
+                <div class="option-group">
+                  <label for="new-prod-mrp">MRP (₹)</label>
+                  <input type="number" id="new-prod-mrp" class="auth-input" min="1" placeholder="2499" required />
+                </div>
+                <div class="option-group">
+                  <label for="new-prod-stock">Stock Status</label>
+                  <select id="new-prod-stock">
+                    <option value="true">In Stock</option>
+                    <option value="false">Out of Stock</option>
+                  </select>
+                </div>
+              </div>
+              <div class="option-group">
+                <label for="new-prod-variants">Variants (comma separated)</label>
+                <input type="text" id="new-prod-variants" class="auth-input" placeholder="e.g. Standard, Stickerless, Magnetic" />
+              </div>
+              <div class="option-group">
+                <label for="new-prod-img">Image URL</label>
+                <input type="url" id="new-prod-img" class="auth-input" placeholder="https://..." required />
+              </div>
+              <div class="option-group">
+                <label for="new-prod-desc">Short Description</label>
+                <input type="text" id="new-prod-desc" class="auth-input" placeholder="Product details..." required />
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="submit" class="auth-submit" id="save-prod-btn">+ ADD PRODUCT TO STORE</button>
+                <button type="button" class="btn-secondary" id="cancel-edit-btn" style="display:none;" onclick="resetProductForm()">Cancel</button>
+              </div>
+            </form>
+
+            <h4 style="font-size:13px;margin-bottom:8px;">Current Products</h4>
+            <div id="admin-products-list"></div>
+          </div>
+
+          <div id="admin-section-orders" style="display:none;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+              <input type="text" id="admin-order-search" class="auth-input" placeholder="Search order ID or name..." oninput="renderAdminOrders()" />
+              <select id="admin-order-status" class="sort-select" onchange="renderAdminOrders()">
+                <option value="All">All Statuses</option>
+                <option value="Order Placed">Order Placed</option>
+                <option value="Packed">Packed</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div id="admin-orders-list">
+              <p style="font-size:12px;color:#64748b;">Loading orders...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: WISHLIST PAGE -->
+    <section id="page-wishlist" class="page-view">
+      <div class="subpage-card">
+        <div class="subpage-top">
+          <h2 class="subpage-title">My Wishlist</h2>
+          <button class="back-home-btn" onclick="navigateTo('home')">← Back to Home</button>
+        </div>
+        <div id="wishlist-items"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 6: ORDERS PAGE -->
+    <section id="page-orders" class="page-view">
+      <div class="subpage-card">
+        <div class="subpage-top">
+          <h2 class="subpage-title">My Orders</h2>
+          <button class="back-home-btn" onclick="navigateTo('home')">← Back to Home</button>
+        </div>
+        <div id="orders-list">
+          <p style="font-size:13px;color:#64748b;">Loading orders...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 7: CHECKOUT PAGE -->
+    <section id="page-checkout" class="page-view">
+      <div class="subpage-card">
+        <div class="subpage-top">
+          <h2 class="subpage-title">Checkout & Delivery</h2>
+          <button class="back-home-btn" onclick="navigateTo('home')">← Back to Home</button>
+        </div>
+        <div class="summary-box" id="checkout-summary" style="margin-bottom:12px;"></div>
+        <div class="auth-error" id="checkout-error"></div>
+
+        <form class="auth-form" id="checkout-form" onsubmit="placeOrder(event)">
+          <div class="option-group">
+            <label for="ship-name">Full Name</label>
+            <input type="text" id="ship-name" class="auth-input" placeholder="Receiver name" required />
+          </div>
+          <div class="option-group">
+            <label for="ship-phone">Mobile Number</label>
+            <input type="tel" id="ship-phone" class="auth-input" placeholder="10-digit mobile number" required />
+          </div>
+          <div class="option-group">
+            <label for="ship-address">Delivery Address</label>
+            <input type="text" id="ship-address" class="auth-input" placeholder="House no., street, city, pincode" required />
+          </div>
+          <div class="option-group">
+            <label for="pay-method">Payment Method</label>
+            <select id="pay-method">
+              <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+              <option value="Demo UPI">Demo UPI (Pay on Delivery/Test)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-checkout" id="place-order-btn">CONFIRM & PLACE ORDER</button>
+        </form>
+      </div>
+    </section>
   </div>
 
   <!-- Bottom Navigation Bar (All options except Cart) -->
@@ -925,279 +1147,25 @@
       <span class="bottom-icon">⌂</span>
       <span>Home</span>
     </button>
-    <button class="bottom-btn" id="bnav-wish" onclick="openWishlistModal()">
+    <button class="bottom-btn" id="bnav-wish" onclick="navigateTo('wishlist')">
       <span class="bottom-icon">♥</span>
       <span>Wishlist (<span id="bnav-wish-count">0</span>)</span>
     </button>
-    <button class="bottom-btn" id="bnav-orders" onclick="openOrdersModal()">
+    <button class="bottom-btn" id="bnav-orders" onclick="navigateTo('orders')">
       <span class="bottom-icon">📦</span>
       <span>Orders</span>
     </button>
-    <button class="bottom-btn" id="bnav-profile" onclick="openProfileOrAuthModal()">
+    <button class="bottom-btn" id="bnav-profile" onclick="navigateTo('profile')">
       <span class="bottom-icon">👤</span>
       <span id="bnav-profile-label">Profile</span>
     </button>
-    <button class="bottom-btn" id="bnav-admin" onclick="openAdminModal()">
+    <button class="bottom-btn" id="bnav-admin" onclick="navigateTo('admin')">
       <span class="bottom-icon">⚙</span>
       <span>Admin</span>
     </button>
   </nav>
 
-  <!-- Profile Modal (When Logged In) -->
-  <div class="modal-overlay" id="profile-modal" onclick="closeProfileOnBackdrop(event)">
-    <div class="panel-modal-box">
-      <button class="modal-close" onclick="closeProfileModal()">&times;</button>
-      <h3 style="font-size:17px;margin-bottom:12px;">My Profile</h3>
-      <div class="summary-box" style="margin-bottom:14px;">
-        <div><strong>Name:</strong> <span id="profile-name">-</span></div>
-        <div><strong>Email:</strong> <span id="profile-email">-</span></div>
-        <div><strong>Wishlist Items:</strong> <span id="profile-wish-total">0</span></div>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button class="auth-submit" onclick="closeProfileModal(); openOrdersModal();">VIEW MY ORDERS</button>
-        <button class="btn-del" style="padding:10px 14px;" onclick="logoutUser()">Logout</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Wishlist Modal -->
-  <div class="modal-overlay" id="wishlist-modal" onclick="closeWishlistOnBackdrop(event)">
-    <div class="panel-modal-box">
-      <button class="modal-close" onclick="closeWishlistModal()">&times;</button>
-      <h3 style="font-size:17px;margin-bottom:12px;">My Wishlist</h3>
-      <div id="wishlist-items"></div>
-    </div>
-  </div>
-
-  <!-- Admin Panel Modal -->
-  <div class="modal-overlay" id="admin-modal" onclick="closeAdminOnBackdrop(event)">
-    <div class="admin-modal-box">
-      <button class="modal-close" onclick="closeAdminModal()">&times;</button>
-      <h3 style="font-size:17px;margin-bottom:12px;">VELORA Admin Panel</h3>
-
-      <!-- Admin Lock Box -->
-      <div id="admin-lock-box">
-        <p style="font-size:12px;color:#475569;margin-bottom:10px;">Admin access ke liye passcode daalein (default: <code>velora-admin</code>).</p>
-        <div class="auth-error" id="admin-lock-error"></div>
-        <form class="auth-form" onsubmit="unlockAdmin(event)">
-          <input type="password" id="admin-pass-input" class="auth-input" placeholder="Enter admin passcode" required />
-          <button type="submit" class="auth-submit">UNLOCK ADMIN PANEL</button>
-        </form>
-      </div>
-
-      <!-- Unlocked Admin Dashboard -->
-      <div id="admin-dashboard" style="display:none;">
-        <div class="auth-tabs">
-          <button class="auth-tab active" id="admin-tab-products" onclick="switchAdminTab('products')">Products</button>
-          <button class="auth-tab" id="admin-tab-orders" onclick="switchAdminTab('orders')">All Orders</button>
-        </div>
-
-        <!-- Admin Products Tab -->
-        <div id="admin-section-products">
-          <h4 id="admin-form-title" style="font-size:13px;margin-bottom:8px;">Add New Product</h4>
-          <form class="auth-form" id="add-product-form" onsubmit="saveProductForm(event)" style="margin-bottom:16px;">
-            <input type="hidden" id="edit-prod-id" />
-            <div class="option-group">
-              <label for="new-prod-name">Product Name</label>
-              <input type="text" id="new-prod-name" class="auth-input" placeholder="e.g. Speedcube 4x4" required />
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <div class="option-group">
-                <label for="new-prod-cat">Category</label>
-                <input type="text" id="new-prod-cat" list="category-suggestions" class="auth-input" placeholder="e.g. Toys & Puzzles" required />
-                <datalist id="category-suggestions"></datalist>
-              </div>
-              <div class="option-group">
-                <label for="new-prod-rating">Rating</label>
-                <input type="text" id="new-prod-rating" class="auth-input" value="4.5 ★" required />
-              </div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
-              <div class="option-group">
-                <label for="new-prod-price">Selling Price (₹)</label>
-                <input type="number" id="new-prod-price" class="auth-input" min="1" placeholder="1499" required />
-              </div>
-              <div class="option-group">
-                <label for="new-prod-mrp">MRP (₹)</label>
-                <input type="number" id="new-prod-mrp" class="auth-input" min="1" placeholder="2499" required />
-              </div>
-              <div class="option-group">
-                <label for="new-prod-stock">Stock Status</label>
-                <select id="new-prod-stock">
-                  <option value="true">In Stock</option>
-                  <option value="false">Out of Stock</option>
-                </select>
-              </div>
-            </div>
-            <div class="option-group">
-              <label for="new-prod-variants">Variants (comma separated)</label>
-              <input type="text" id="new-prod-variants" class="auth-input" placeholder="e.g. Standard, Stickerless, Magnetic" />
-            </div>
-            <div class="option-group">
-              <label for="new-prod-img">Image URL</label>
-              <input type="url" id="new-prod-img" class="auth-input" placeholder="https://..." required />
-            </div>
-            <div class="option-group">
-              <label for="new-prod-desc">Short Description</label>
-              <input type="text" id="new-prod-desc" class="auth-input" placeholder="Product details..." required />
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button type="submit" class="auth-submit" id="save-prod-btn">+ ADD PRODUCT TO STORE</button>
-              <button type="button" class="btn-secondary" id="cancel-edit-btn" style="display:none;" onclick="resetProductForm()">Cancel</button>
-            </div>
-          </form>
-
-          <h4 style="font-size:13px;margin-bottom:8px;">Current Products</h4>
-          <div id="admin-products-list"></div>
-        </div>
-
-        <!-- Admin Orders Tab -->
-        <div id="admin-section-orders" style="display:none;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-            <input type="text" id="admin-order-search" class="auth-input" placeholder="Search order ID or name..." oninput="renderAdminOrders()" />
-            <select id="admin-order-status" class="sort-select" onchange="renderAdminOrders()">
-              <option value="All">All Statuses</option>
-              <option value="Order Placed">Order Placed</option>
-              <option value="Packed">Packed</option>
-              <option value="Shipped">Shipped</option>
-              <option value="Delivered">Delivered</option>
-              <option value="Cancelled">Cancelled</option>
-            </select>
-          </div>
-          <div id="admin-orders-list">
-            <p style="font-size:12px;color:#64748b;">Loading orders...</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Login / Signup Modal -->
-  <div class="modal-overlay" id="auth-modal" onclick="closeAuthOnBackdrop(event)">
-    <div class="panel-modal-box">
-      <button class="modal-close" onclick="closeAuthModal()">&times;</button>
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
-        <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
-      </div>
-
-      <div class="auth-error" id="auth-error"></div>
-
-      <!-- Login Form -->
-      <form class="auth-form" id="login-form" onsubmit="handleLogin(event)">
-        <div class="option-group">
-          <label for="login-email">Email</label>
-          <input type="email" id="login-email" class="auth-input" placeholder="Enter your email" required />
-        </div>
-        <div class="option-group">
-          <label for="login-password">Password</label>
-          <input type="password" id="login-password" class="auth-input" placeholder="Enter password" required />
-        </div>
-        <button type="submit" class="auth-submit" id="login-btn">LOGIN</button>
-      </form>
-
-      <!-- Signup Form -->
-      <form class="auth-form" id="signup-form" style="display:none;" onsubmit="handleSignup(event)">
-        <div class="option-group">
-          <label for="signup-name">Full Name</label>
-          <input type="text" id="signup-name" class="auth-input" placeholder="Enter your name" required />
-        </div>
-        <div class="option-group">
-          <label for="signup-email">Email</label>
-          <input type="email" id="signup-email" class="auth-input" placeholder="Enter email address" required />
-        </div>
-        <div class="option-group">
-          <label for="signup-password">Password</label>
-          <input type="password" id="signup-password" class="auth-input" placeholder="Create password (min 6 chars)" minlength="6" required />
-        </div>
-        <button type="submit" class="auth-submit" id="signup-btn">CREATE ACCOUNT</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Checkout Modal -->
-  <div class="modal-overlay" id="checkout-modal" onclick="closeCheckoutOnBackdrop(event)">
-    <div class="panel-modal-box">
-      <button class="modal-close" onclick="closeCheckoutModal()">&times;</button>
-      <h3 style="font-size:17px;margin-bottom:12px;">Checkout & Delivery Details</h3>
-      <div class="summary-box" id="checkout-summary" style="margin-bottom:12px;"></div>
-      <div class="auth-error" id="checkout-error"></div>
-
-      <form class="auth-form" id="checkout-form" onsubmit="placeOrder(event)">
-        <div class="option-group">
-          <label for="ship-name">Full Name</label>
-          <input type="text" id="ship-name" class="auth-input" placeholder="Receiver name" required />
-        </div>
-        <div class="option-group">
-          <label for="ship-phone">Mobile Number</label>
-          <input type="tel" id="ship-phone" class="auth-input" placeholder="10-digit mobile number" required />
-        </div>
-        <div class="option-group">
-          <label for="ship-address">Delivery Address</label>
-          <input type="text" id="ship-address" class="auth-input" placeholder="House no., street, city, pincode" required />
-        </div>
-        <div class="option-group">
-          <label for="pay-method">Payment Method</label>
-          <select id="pay-method">
-            <option value="Cash on Delivery">Cash on Delivery (COD)</option>
-            <option value="Demo UPI">Demo UPI (Pay on Delivery/Test)</option>
-          </select>
-        </div>
-        <button type="submit" class="btn-checkout" id="place-order-btn">CONFIRM & PLACE ORDER</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- My Orders Modal -->
-  <div class="modal-overlay" id="orders-modal" onclick="closeOrdersOnBackdrop(event)">
-    <div class="panel-modal-box">
-      <button class="modal-close" onclick="closeOrdersModal()">&times;</button>
-      <h3 style="font-size:17px;margin-bottom:12px;">My Orders</h3>
-      <div id="orders-list">
-        <p style="font-size:13px;color:#64748b;">Loading orders...</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Product Modal -->
-  <div class="modal-overlay" id="product-modal" onclick="closeModalOnBackdrop(event)">
-    <div class="modal-box">
-      <button class="modal-close" onclick="closeProductModal()">&times;</button>
-      <img id="modal-img" class="modal-img" src="" alt="" />
-      <div class="modal-info">
-        <div>
-          <span class="rating-tag" id="modal-rating"></span>
-          <span class="out-stock-tag" id="modal-stock-badge" style="display:none;">Out of Stock</span>
-        </div>
-        <h3 id="modal-title" style="font-size:18px;"></h3>
-        <div class="price-row">
-          <span class="price-now" id="modal-price"></span>
-          <span class="price-old" id="modal-mrp"></span>
-          <span class="discount-text" id="modal-discount"></span>
-        </div>
-        <p id="modal-desc" style="font-size:13px;color:#475569;line-height:1.45;"></p>
-
-        <div class="option-group">
-          <label for="modal-variant">Select Variant</label>
-          <select id="modal-variant"></select>
-        </div>
-
-        <div class="option-group">
-          <label for="modal-qty">Quantity</label>
-          <select id="modal-qty">
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-          </select>
-        </div>
-
-        <button class="btn-add" id="modal-add-btn" style="padding:10px;font-size:13px;" onclick="addModalProductToCart()">ADD TO CART</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Cart Drawer -->
+  <!-- Cart Drawer (Top Cart option) -->
   <div class="drawer-overlay" id="cart-overlay">
     <div class="drawer">
       <div class="drawer-header">
@@ -1216,7 +1184,7 @@
           <span>Total Amount</span>
           <span id="cart-total">₹0</span>
         </div>
-        <button class="btn-checkout" onclick="checkout()">PLACE ORDER</button>
+        <button class="btn-checkout" onclick="checkout()">PROCEED TO CHECKOUT</button>
       </div>
     </div>
   </div>
@@ -1356,9 +1324,76 @@
     let cart = cleanCart(JSON.parse(localStorage.getItem('velora_cart')) || []);
     let wishlist = JSON.parse(localStorage.getItem('velora_wish')) || [];
     let currentUser = null;
-    let activeModalProductId = null;
+    let currentPage = "home";
+    let activeProductId = null;
     let isAdminUnlocked = false;
     let allAdminOrders = [];
+
+    const validPages = ["home", "product", "profile", "admin", "wishlist", "orders", "checkout"];
+
+    function navigateTo(page, productId = null, pushState = true) {
+      const targetPage = validPages.includes(page) ? page : "home";
+      currentPage = targetPage;
+      if (productId !== null && productId !== undefined) {
+        activeProductId = Number(productId);
+      }
+
+      document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+      const activeSection = document.getElementById(`page-${targetPage}`);
+      if (activeSection) activeSection.classList.add('active');
+
+      document.querySelectorAll('.bottom-btn').forEach(btn => btn.classList.remove('active'));
+      const bottomMap = {
+        home: 'bnav-home',
+        wishlist: 'bnav-wish',
+        orders: 'bnav-orders',
+        profile: 'bnav-profile',
+        admin: 'bnav-admin'
+      };
+      if (bottomMap[targetPage]) {
+        document.getElementById(bottomMap[targetPage])?.classList.add('active');
+      }
+
+      if (pushState) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("page", targetPage);
+          if (targetPage === "product" && activeProductId) {
+            url.searchParams.set("id", String(activeProductId));
+          } else {
+            url.searchParams.delete("id");
+          }
+          window.history.pushState({ page: targetPage, id: activeProductId }, "", url.toString());
+        } catch (_) {}
+      }
+
+      if (targetPage === "product") {
+        renderDedicatedProductPage(activeProductId);
+      } else if (targetPage === "profile") {
+        renderProfilePage();
+      } else if (targetPage === "admin") {
+        renderAdminPage();
+      } else if (targetPage === "wishlist") {
+        renderWishlistItems();
+      } else if (targetPage === "orders") {
+        loadOrdersPage();
+      } else if (targetPage === "checkout") {
+        renderCheckoutPage();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener("popstate", () => {
+      syncFromUrl(false);
+    });
+
+    function syncFromUrl(pushState = false) {
+      const params = new URLSearchParams(window.location.search);
+      const p = params.get("page") || "home";
+      const pid = params.get("id");
+      navigateTo(p, pid ? Number(pid) : null, pushState);
+    }
 
     function getAllCategories() {
       const dynamicCats = products.map(p => (p.category || "").trim()).filter(Boolean);
@@ -1390,7 +1425,7 @@
       if (!spotEl) return;
       const picks = products.slice(0, 4);
       spotEl.innerHTML = picks.map(p => `
-        <div class="spot-card" onclick="openProductModal(${p.id})">
+        <div class="spot-card" onclick="openProductPage(${p.id})">
           <img src="${p.img}" alt="${p.name}">
           <div class="spot-title">${p.name}</div>
           <div class="spot-price">₹${Number(p.price || 0).toLocaleString('en-IN')}</div>
@@ -1405,6 +1440,9 @@
       applyFilters();
       renderAdminProducts();
       renderWishlistItems();
+      if (currentPage === "product" && activeProductId) {
+        renderDedicatedProductPage(activeProductId);
+      }
     }
 
     function setAuthError(msg = "") {
@@ -1435,45 +1473,107 @@
       }
     }
 
+    function renderProfilePage() {
+      const loggedInBox = document.getElementById('profile-logged-in-view');
+      const authBox = document.getElementById('profile-auth-view');
+      const heading = document.getElementById('profile-page-heading');
+
+      if (currentUser) {
+        heading.innerText = "My Profile";
+        loggedInBox.style.display = "block";
+        authBox.style.display = "none";
+        document.getElementById('profile-page-name').innerText = currentUser.displayName || "User";
+        document.getElementById('profile-page-email').innerText = currentUser.email || "-";
+        document.getElementById('profile-page-wish').innerText = wishlist.length;
+      } else {
+        heading.innerText = "Login / Sign Up";
+        loggedInBox.style.display = "none";
+        authBox.style.display = "block";
+      }
+    }
+
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       syncHeaderAndBottomBar();
+      if (currentPage === "profile") {
+        renderProfilePage();
+      }
     });
 
-    /* Profile Modal Functions */
-    function openProfileOrAuthModal() {
-      if (!currentUser) {
-        openAuthModal('login');
+    /* Dedicated Product Page */
+    function openProductPage(id) {
+      navigateTo("product", id);
+    }
+
+    function renderDedicatedProductPage(id) {
+      const container = document.getElementById('product-page-content');
+      const product = products.find(p => Number(p.id) === Number(id)) || products[0];
+      if (!product) {
+        container.innerHTML = `<p class="empty-msg">Product nahi mila.</p>`;
         return;
       }
-      document.getElementById('profile-name').innerText = currentUser.displayName || "User";
-      document.getElementById('profile-email').innerText = currentUser.email || "-";
-      document.getElementById('profile-wish-total').innerText = wishlist.length;
-      document.getElementById('profile-modal').classList.add('open');
+
+      activeProductId = product.id;
+      const available = product.inStock !== false;
+      const isWished = wishlist.includes(product.id);
+      const mrpVal = Number(product.mrp) || Number(product.price) || 0;
+      const priceVal = Number(product.price) || 0;
+      const discount = mrpVal > priceVal ? Math.round(((mrpVal - priceVal) / mrpVal) * 100) : 0;
+      const variants = Array.isArray(product.variants) && product.variants.length ? product.variants : ["Standard"];
+
+      container.innerHTML = `
+        <div class="product-page-grid">
+          <img src="${product.img}" alt="${product.name}" class="product-page-img" />
+          <div class="product-page-details">
+            <div>
+              <span class="rating-tag">${product.rating || "4.4 ★"}</span>
+              ${!available ? `<span class="out-stock-tag">Out of Stock</span>` : ''}
+            </div>
+            <h3 style="font-size:20px;">${product.name}</h3>
+            <div style="font-size:12px;color:#64748b;">Category: ${product.category || "General"}</div>
+            <div class="price-row">
+              <span class="price-now" style="font-size:18px;">₹${priceVal.toLocaleString('en-IN')}</span>
+              ${mrpVal > priceVal ? `<span class="price-old">₹${mrpVal.toLocaleString('en-IN')}</span>` : ''}
+              ${discount > 0 ? `<span class="discount-text">${discount}% off</span>` : ''}
+            </div>
+            <p style="font-size:13px;color:#475569;line-height:1.5;">${product.desc || ""}</p>
+
+            <div class="option-group">
+              <label for="page-prod-variant">Select Variant</label>
+              <select id="page-prod-variant">
+                ${variants.map(v => `<option value="${v}">${v}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="option-group">
+              <label for="page-prod-qty">Quantity</label>
+              <select id="page-prod-qty">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <button class="btn-add" style="padding:11px;font-size:13px;" ${available ? '' : 'disabled'} onclick="addPageProductToCart(${product.id})">
+                ${available ? 'ADD TO CART' : 'OUT OF STOCK'}
+              </button>
+              <button class="btn-wish ${isWished ? 'active' : ''}" style="padding:11px 14px;" onclick="toggleWish(${product.id}); renderDedicatedProductPage(${product.id});">♥</button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
-    function closeProfileModal() {
-      document.getElementById('profile-modal').classList.remove('open');
+    function addPageProductToCart(id) {
+      const variant = document.getElementById('page-prod-variant')?.value || "Standard";
+      const qty = parseInt(document.getElementById('page-prod-qty')?.value || "1", 10) || 1;
+      addToCart(id, variant, qty);
+      toggleCart();
     }
 
-    function closeProfileOnBackdrop(e) {
-      if (e.target.id === 'profile-modal') closeProfileModal();
-    }
-
-    /* Wishlist Modal Functions */
-    function openWishlistModal() {
-      renderWishlistItems();
-      document.getElementById('wishlist-modal').classList.add('open');
-    }
-
-    function closeWishlistModal() {
-      document.getElementById('wishlist-modal').classList.remove('open');
-    }
-
-    function closeWishlistOnBackdrop(e) {
-      if (e.target.id === 'wishlist-modal') closeWishlistModal();
-    }
-
+    /* Wishlist Page */
     function renderWishlistItems() {
       const container = document.getElementById('wishlist-items');
       const savedProducts = products.filter(p => wishlist.includes(p.id));
@@ -1486,14 +1586,14 @@
         const available = p.inStock !== false;
         return `
           <div class="wish-item">
-            <img src="${p.img}" alt="${p.name}">
-            <div style="flex:1;">
+            <img src="${p.img}" alt="${p.name}" style="cursor:pointer;" onclick="openProductPage(${p.id})">
+            <div style="flex:1;cursor:pointer;" onclick="openProductPage(${p.id})">
               <strong>${p.name}</strong><br>
               <span style="color:#475569;">₹${Number(p.price || 0).toLocaleString('en-IN')}</span>
               ${!available ? `<span class="out-stock-tag">Out of Stock</span>` : ''}
             </div>
             <div class="wish-actions">
-              <button class="btn-add" style="padding:6px 9px;" ${available ? '' : 'disabled'} onclick="addToCart(${p.id}); toggleCart(); closeWishlistModal();">${available ? 'Add to Cart' : 'Sold Out'}</button>
+              <button class="btn-add" style="padding:6px 9px;" ${available ? '' : 'disabled'} onclick="addToCart(${p.id}); toggleCart();">${available ? 'Add to Cart' : 'Sold Out'}</button>
               <button class="btn-del" onclick="toggleWish(${p.id})">Remove</button>
             </div>
           </div>
@@ -1501,8 +1601,8 @@
       }).join('');
     }
 
-    /* Admin Panel Functions */
-    function openAdminModal() {
+    /* Admin Page */
+    function renderAdminPage() {
       document.getElementById('admin-lock-error').innerText = "";
       document.getElementById('admin-lock-box').style.display = isAdminUnlocked ? 'none' : 'block';
       document.getElementById('admin-dashboard').style.display = isAdminUnlocked ? 'block' : 'none';
@@ -1510,15 +1610,6 @@
         renderAdminProducts();
         loadAdminOrders();
       }
-      document.getElementById('admin-modal').classList.add('open');
-    }
-
-    function closeAdminModal() {
-      document.getElementById('admin-modal').classList.remove('open');
-    }
-
-    function closeAdminOnBackdrop(e) {
-      if (e.target.id === 'admin-modal') closeAdminModal();
     }
 
     function unlockAdmin(e) {
@@ -1527,10 +1618,7 @@
       if (code === ADMIN_PASSCODE) {
         isAdminUnlocked = true;
         document.getElementById('admin-pass-input').value = "";
-        document.getElementById('admin-lock-box').style.display = 'none';
-        document.getElementById('admin-dashboard').style.display = 'block';
-        renderAdminProducts();
-        loadAdminOrders();
+        renderAdminPage();
       } else {
         document.getElementById('admin-lock-error').innerText = "Galat passcode! Try: velora-admin";
       }
@@ -1647,6 +1735,7 @@
 
     function renderAdminProducts() {
       const el = document.getElementById('admin-products-list');
+      if (!el) return;
       if (!products.length) {
         el.innerHTML = '<p style="font-size:12px;color:#64748b;">Koi product nahi hai.</p>';
         return;
@@ -1733,22 +1822,7 @@
       }
     }
 
-    /* Auth Modal Functions */
-    function openAuthModal(tab = 'login') {
-      setAuthError("");
-      switchAuthTab(tab);
-      document.getElementById('auth-modal').classList.add('open');
-    }
-
-    function closeAuthModal() {
-      setAuthError("");
-      document.getElementById('auth-modal').classList.remove('open');
-    }
-
-    function closeAuthOnBackdrop(e) {
-      if (e.target.id === 'auth-modal') closeAuthModal();
-    }
-
+    /* Auth Functions */
     function switchAuthTab(tab) {
       setAuthError("");
       const isLogin = tab === 'login';
@@ -1769,8 +1843,8 @@
       btn.innerText = "LOGGING IN...";
       try {
         await signInWithEmailAndPassword(auth, email, password);
-        closeAuthModal();
         e.target.reset();
+        renderProfilePage();
       } catch (err) {
         setAuthError(err.message || "Login mein dikkat aayi.");
       } finally {
@@ -1796,7 +1870,7 @@
         }
         currentUser = auth.currentUser;
         syncHeaderAndBottomBar();
-        closeAuthModal();
+        renderProfilePage();
         e.target.reset();
       } catch (err) {
         setAuthError(err.message || "Signup mein dikkat aayi.");
@@ -1809,7 +1883,7 @@
     async function logoutUser() {
       try {
         await signOut(auth);
-        closeProfileModal();
+        renderProfilePage();
       } catch (err) {
         alert(err.message || "Logout mein dikkat aayi.");
       }
@@ -1819,17 +1893,18 @@
     function goHome() {
       onlyHighDiscount = false;
       resetFilters();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      navigateTo("home");
     }
 
     function filterByDiscount() {
+      navigateTo("home");
       onlyHighDiscount = !onlyHighDiscount;
       renderCategoryBar();
       document.getElementById('section-heading').innerText = onlyHighDiscount
         ? "Best Discount Deals (30%+ Off)"
         : (selectedCategory === "All" ? "Trending Products" : selectedCategory);
       applyFilters();
-      document.getElementById('products-section').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
     }
 
     function resetFilters() {
@@ -1843,6 +1918,7 @@
     }
 
     function selectCategory(cat, btnEl) {
+      if (currentPage !== "home") navigateTo("home");
       onlyHighDiscount = false;
       selectedCategory = cat;
       document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
@@ -1876,6 +1952,7 @@
 
     function renderProducts(list) {
       const grid = document.getElementById('product-grid');
+      if (!grid) return;
       if (list.length === 0) {
         grid.innerHTML = `
           <div class="empty-msg">
@@ -1894,7 +1971,7 @@
         const discount = mrpVal > priceVal ? Math.round(((mrpVal - priceVal) / mrpVal) * 100) : 0;
         return `
           <div class="card">
-            <div class="card-clickable" onclick="openProductModal(${p.id})">
+            <div class="card-clickable" onclick="openProductPage(${p.id})">
               <img src="${p.img}" alt="${p.name}">
               <div class="card-title">${p.name}</div>
               <div>
@@ -1916,54 +1993,7 @@
       }).join('');
     }
 
-    /* Product Modal & Cart Functions */
-    function openProductModal(id) {
-      const product = products.find(p => p.id === id);
-      if (!product) return;
-      activeModalProductId = id;
-      const available = product.inStock !== false;
-      const mrpVal = Number(product.mrp) || Number(product.price) || 0;
-      const priceVal = Number(product.price) || 0;
-      const discount = mrpVal > priceVal ? Math.round(((mrpVal - priceVal) / mrpVal) * 100) : 0;
-      const variants = Array.isArray(product.variants) && product.variants.length ? product.variants : ["Standard"];
-
-      document.getElementById('modal-img').src = product.img;
-      document.getElementById('modal-img').alt = product.name;
-      document.getElementById('modal-rating').innerText = product.rating || "4.4 ★";
-      document.getElementById('modal-stock-badge').style.display = available ? 'none' : 'inline-block';
-      document.getElementById('modal-title').innerText = product.name;
-      document.getElementById('modal-price').innerText = '₹' + priceVal.toLocaleString('en-IN');
-      document.getElementById('modal-mrp').innerText = mrpVal > priceVal ? '₹' + mrpVal.toLocaleString('en-IN') : '';
-      document.getElementById('modal-discount').innerText = discount > 0 ? discount + '% off' : '';
-      document.getElementById('modal-desc').innerText = product.desc || "";
-
-      document.getElementById('modal-variant').innerHTML = variants.map(v => `<option value="${v}">${v}</option>`).join('');
-      document.getElementById('modal-qty').value = "1";
-
-      const addBtn = document.getElementById('modal-add-btn');
-      addBtn.disabled = !available;
-      addBtn.innerText = available ? "ADD TO CART" : "OUT OF STOCK";
-
-      document.getElementById('product-modal').classList.add('open');
-    }
-
-    function closeProductModal() {
-      document.getElementById('product-modal').classList.remove('open');
-      activeModalProductId = null;
-    }
-
-    function closeModalOnBackdrop(e) {
-      if (e.target.id === 'product-modal') closeProductModal();
-    }
-
-    function addModalProductToCart() {
-      if (!activeModalProductId) return;
-      const variant = document.getElementById('modal-variant').value;
-      const qty = parseInt(document.getElementById('modal-qty').value, 10) || 1;
-      addToCart(activeModalProductId, variant, qty);
-      closeProductModal();
-    }
-
+    /* Cart Functions */
     function addToCart(id, variant = null, qty = 1) {
       const product = products.find(p => p.id === id);
       if (!product || product.inStock === false) return;
@@ -2005,6 +2035,7 @@
       syncHeaderAndBottomBar();
       renderWishlistItems();
       applyFilters();
+      if (currentPage === "profile") renderProfilePage();
     }
 
     function getCartTotal() {
@@ -2048,35 +2079,30 @@
       document.getElementById('cart-overlay').classList.toggle('open');
     }
 
-    /* Checkout & Orders */
+    /* Checkout & Orders Pages */
     function checkout() {
       if (cart.length === 0) {
         alert('Aapka cart khali hai!');
         return;
       }
+      document.getElementById('cart-overlay').classList.remove('open');
       if (!currentUser) {
-        openAuthModal('login');
+        navigateTo("profile");
         setAuthError("Order place karne ke liye pehle Login ya Sign Up karein.");
         return;
       }
+      navigateTo("checkout");
+    }
+
+    function renderCheckoutPage() {
       setCheckoutError("");
-      if (currentUser.displayName && !document.getElementById('ship-name').value) {
+      if (currentUser?.displayName && !document.getElementById('ship-name').value) {
         document.getElementById('ship-name').value = currentUser.displayName;
       }
       const lines = cart.map(i => `• ${i.name} (${i.variant}) × ${i.qty} = ₹${(i.price * i.qty).toLocaleString('en-IN')}`).join('<br>');
-      document.getElementById('checkout-summary').innerHTML = `
-        <div>${lines}</div>
-        <div style="border-top:1px solid #cbd5e1;padding-top:6px;font-weight:700;">Total Payable: ₹${getCartTotal().toLocaleString('en-IN')}</div>
-      `;
-      document.getElementById('checkout-modal').classList.add('open');
-    }
-
-    function closeCheckoutModal() {
-      document.getElementById('checkout-modal').classList.remove('open');
-    }
-
-    function closeCheckoutOnBackdrop(e) {
-      if (e.target.id === 'checkout-modal') closeCheckoutModal();
+      document.getElementById('checkout-summary').innerHTML = cart.length
+        ? `<div>${lines}</div><div style="border-top:1px solid #cbd5e1;padding-top:6px;font-weight:700;">Total Payable: ₹${getCartTotal().toLocaleString('en-IN')}</div>`
+        : `<div>Your cart is empty.</div>`;
     }
 
     async function placeOrder(e) {
@@ -2117,10 +2143,9 @@
         const docRef = await addDoc(collection(db, "orders"), orderData);
         cart = [];
         saveAndRenderCart();
-        closeCheckoutModal();
-        document.getElementById('cart-overlay').classList.remove('open');
         e.target.reset();
         alert(`Order place ho gaya! Order ID: ${docRef.id}`);
+        navigateTo("orders");
       } catch (err) {
         setCheckoutError(err.message || "Order save karne mein dikkat aayi.");
       } finally {
@@ -2133,20 +2158,23 @@
       if (!currentUser) return;
       try {
         await updateDoc(doc(db, "orders", orderId), { status: "Cancelled" });
-        openOrdersModal();
+        loadOrdersPage();
       } catch (err) {
         alert(err.message || "Order cancel nahi ho saka.");
       }
     }
 
-    async function openOrdersModal() {
+    async function loadOrdersPage() {
+      const listEl = document.getElementById('orders-list');
       if (!currentUser) {
-        openAuthModal('login');
+        listEl.innerHTML = `
+          <p style="font-size:13px;color:#475569;margin-bottom:10px;">Orders dekhne ke liye pehle Login karein.</p>
+          <button class="auth-submit" onclick="navigateTo('profile')">GO TO LOGIN / PROFILE PAGE</button>
+        `;
         return;
       }
-      const listEl = document.getElementById('orders-list');
+
       listEl.innerHTML = '<p style="font-size:13px;color:#64748b;">Loading your orders...</p>';
-      document.getElementById('orders-modal').classList.add('open');
 
       try {
         const q = query(collection(db, "orders"), where("userId", "==", currentUser.uid));
@@ -2178,23 +2206,10 @@
       }
     }
 
-    function closeOrdersModal() {
-      document.getElementById('orders-modal').classList.remove('open');
-    }
-
-    function closeOrdersOnBackdrop(e) {
-      if (e.target.id === 'orders-modal') closeOrdersModal();
-    }
-
-    window.openProfileOrAuthModal = openProfileOrAuthModal;
-    window.closeProfileModal = closeProfileModal;
-    window.closeProfileOnBackdrop = closeProfileOnBackdrop;
-    window.openWishlistModal = openWishlistModal;
-    window.closeWishlistModal = closeWishlistModal;
-    window.closeWishlistOnBackdrop = closeWishlistOnBackdrop;
-    window.openAdminModal = openAdminModal;
-    window.closeAdminModal = closeAdminModal;
-    window.closeAdminOnBackdrop = closeAdminOnBackdrop;
+    window.navigateTo = navigateTo;
+    window.openProductPage = openProductPage;
+    window.renderDedicatedProductPage = renderDedicatedProductPage;
+    window.addPageProductToCart = addPageProductToCart;
     window.unlockAdmin = unlockAdmin;
     window.switchAdminTab = switchAdminTab;
     window.startEditProduct = startEditProduct;
@@ -2203,9 +2218,6 @@
     window.deleteProduct = deleteProduct;
     window.renderAdminOrders = renderAdminOrders;
     window.updateOrderStatus = updateOrderStatus;
-    window.openAuthModal = openAuthModal;
-    window.closeAuthModal = closeAuthModal;
-    window.closeAuthOnBackdrop = closeAuthOnBackdrop;
     window.switchAuthTab = switchAuthTab;
     window.handleLogin = handleLogin;
     window.handleSignup = handleSignup;
@@ -2215,29 +2227,21 @@
     window.resetFilters = resetFilters;
     window.selectCategory = selectCategory;
     window.applyFilters = applyFilters;
-    window.openProductModal = openProductModal;
-    window.closeProductModal = closeProductModal;
-    window.closeModalOnBackdrop = closeModalOnBackdrop;
-    window.addModalProductToCart = addModalProductToCart;
     window.addToCart = addToCart;
     window.changeCartQty = changeCartQty;
     window.removeFromCart = removeFromCart;
     window.toggleWish = toggleWish;
     window.toggleCart = toggleCart;
     window.checkout = checkout;
-    window.closeCheckoutModal = closeCheckoutModal;
-    window.closeCheckoutOnBackdrop = closeCheckoutOnBackdrop;
     window.placeOrder = placeOrder;
     window.cancelUserOrder = cancelUserOrder;
-    window.openOrdersModal = openOrdersModal;
-    window.closeOrdersModal = closeOrdersModal;
-    window.closeOrdersOnBackdrop = closeOrdersOnBackdrop;
 
     renderCategoryBar();
     renderSpotlight();
     syncHeaderAndBottomBar();
     applyFilters();
     saveAndRenderCart();
+    syncFromUrl(false);
   </script>
 </body>
 </html>
