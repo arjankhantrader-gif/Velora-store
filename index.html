@@ -18,7 +18,7 @@
       color: #212121;
     }
 
-    /* Top Header (Flipkart style bar) */
+    /* Top Header */
     header {
       background-color: #18181b;
       color: #ffffff;
@@ -51,7 +51,7 @@
       text-decoration: none;
     }
 
-    .logo span {
+    .brand-box > span {
       color: #facc15;
       font-style: italic;
       font-size: 11px;
@@ -62,18 +62,30 @@
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .nav-btn {
       background: #ffffff;
       color: #18181b;
       border: none;
-      padding: 7px 14px;
+      padding: 7px 12px;
       border-radius: 3px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .user-badge {
+      font-size: 12px;
+      color: #facc15;
+      font-weight: 600;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .bag-btn {
@@ -202,7 +214,7 @@
       background: #ffffff;
     }
 
-    /* Product Grid (Flipkart 2-col on mobile, multi-col on desktop) */
+    /* Product Grid */
     .product-grid {
       background: #ffffff;
       padding: 12px;
@@ -333,7 +345,7 @@
       font-size: 14px;
     }
 
-    /* Product Modal */
+    /* Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -359,6 +371,16 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       position: relative;
+    }
+
+    .auth-modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 6px;
+      padding: 22px;
+      position: relative;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     }
 
     .modal-close {
@@ -396,11 +418,57 @@
       font-weight: 600;
     }
 
-    .option-group select {
-      padding: 7px 9px;
+    .option-group select,
+    .auth-input {
+      width: 100%;
+      padding: 9px 11px;
       border: 1px solid #cbd5e1;
       border-radius: 3px;
       font-family: inherit;
+      font-size: 13px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 10px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      font-size: 12px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-submit {
+      width: 100%;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 10px;
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     /* Cart Drawer */
@@ -497,8 +565,8 @@
         <a href="#" class="logo">VELORA</a>
         <span>Explore <span>Plus</span></span>
       </div>
-      <div class="nav-actions">
-        <button class="nav-btn" onclick="alert('Login / Signup modal agle step mein banayenge!')">Login</button>
+      <div class="nav-actions" id="auth-area">
+        <button class="nav-btn" onclick="openAuthModal('login')">Login</button>
         <button class="bag-btn" onclick="toggleCart()">Cart (<span id="bag-count">0</span>)</button>
       </div>
     </div>
@@ -537,6 +605,47 @@
         </select>
       </div>
       <div class="product-grid" id="product-grid"></div>
+    </div>
+  </div>
+
+  <!-- Login / Signup Modal -->
+  <div class="modal-overlay" id="auth-modal" onclick="closeAuthOnBackdrop(event)">
+    <div class="auth-modal-box">
+      <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <form class="auth-form" id="login-form" onsubmit="handleLogin(event)">
+        <div class="option-group">
+          <label for="login-email">Email or Mobile</label>
+          <input type="text" id="login-email" class="auth-input" placeholder="Enter email or phone" required />
+        </div>
+        <div class="option-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" class="auth-input" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="auth-submit">LOGIN</button>
+      </form>
+
+      <!-- Signup Form -->
+      <form class="auth-form" id="signup-form" style="display:none;" onsubmit="handleSignup(event)">
+        <div class="option-group">
+          <label for="signup-name">Full Name</label>
+          <input type="text" id="signup-name" class="auth-input" placeholder="Enter your name" required />
+        </div>
+        <div class="option-group">
+          <label for="signup-email">Email</label>
+          <input type="email" id="signup-email" class="auth-input" placeholder="Enter email address" required />
+        </div>
+        <div class="option-group">
+          <label for="signup-password">Password</label>
+          <input type="password" id="signup-password" class="auth-input" placeholder="Create password (min 6 chars)" minlength="6" required />
+        </div>
+        <button type="submit" class="auth-submit">CREATE ACCOUNT</button>
+      </form>
     </div>
   </div>
 
@@ -668,7 +777,76 @@
     let selectedCategory = "All";
     let cart = JSON.parse(localStorage.getItem('velora_cart')) || [];
     let wishlist = JSON.parse(localStorage.getItem('velora_wish')) || [];
+    let currentUser = JSON.parse(localStorage.getItem('velora_user')) || null;
     let activeModalProductId = null;
+
+    function renderAuthHeader() {
+      const bagCount = cart.reduce((sum, item) => sum + item.qty, 0);
+      const authArea = document.getElementById('auth-area');
+      if (currentUser) {
+        authArea.innerHTML = `
+          <span class="user-badge">Hi, ${currentUser.name}</span>
+          <button class="nav-btn" onclick="logoutUser()">Logout</button>
+          <button class="bag-btn" onclick="toggleCart()">Cart (<span id="bag-count">${bagCount}</span>)</button>
+        `;
+      } else {
+        authArea.innerHTML = `
+          <button class="nav-btn" onclick="openAuthModal('login')">Login</button>
+          <button class="bag-btn" onclick="toggleCart()">Cart (<span id="bag-count">${bagCount}</span>)</button>
+        `;
+      }
+    }
+
+    function openAuthModal(tab = 'login') {
+      switchAuthTab(tab);
+      document.getElementById('auth-modal').classList.add('open');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.remove('open');
+    }
+
+    function closeAuthOnBackdrop(e) {
+      if (e.target.id === 'auth-modal') closeAuthModal();
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('tab-login').classList.toggle('active', isLogin);
+      document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+      document.getElementById('login-form').style.display = isLogin ? 'flex' : 'none';
+      document.getElementById('signup-form').style.display = isLogin ? 'none' : 'flex';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const emailOrPhone = document.getElementById('login-email').value.trim();
+      const displayName = emailOrPhone.includes('@') ? emailOrPhone.split('@')[0] : emailOrPhone;
+      currentUser = { name: displayName, contact: emailOrPhone };
+      localStorage.setItem('velora_user', JSON.stringify(currentUser));
+      renderAuthHeader();
+      closeAuthModal();
+      e.target.reset();
+      alert('Login successful! (Baad mein isko Firebase Auth se jodenge)');
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      currentUser = { name, contact: email };
+      localStorage.setItem('velora_user', JSON.stringify(currentUser));
+      renderAuthHeader();
+      closeAuthModal();
+      e.target.reset();
+      alert('Account create ho gaya! (Baad mein isko Firebase Auth se jodenge)');
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem('velora_user');
+      renderAuthHeader();
+    }
 
     function selectCategory(cat, btnEl) {
       selectedCategory = cat;
@@ -796,8 +974,7 @@
 
     function saveAndRenderCart() {
       localStorage.setItem('velora_cart', JSON.stringify(cart));
-      const count = cart.reduce((sum, item) => sum + item.qty, 0);
-      document.getElementById('bag-count').innerText = count;
+      renderAuthHeader();
 
       const cartItemsEl = document.getElementById('cart-items');
       if (cart.length === 0) {
@@ -834,6 +1011,7 @@
       alert('Checkout page agle step mein banayenge!');
     }
 
+    renderAuthHeader();
     applyFilters();
     saveAndRenderCart();
   </script>
