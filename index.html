@@ -16,7 +16,7 @@
       font-family: 'Inter', sans-serif;
       background-color: #f3f4f8;
       color: #1e1b4b;
-      padding-bottom: 76px;
+      padding-bottom: 78px;
     }
 
     /* Top Header */
@@ -60,41 +60,17 @@
       font-weight: 600;
     }
 
-    .nav-actions {
+    .top-right-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .nav-btn {
-      background: rgba(255, 255, 255, 0.94);
-      color: #1e1b4b;
-      border: none;
-      padding: 6px 11px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .admin-btn {
-      background: #fbbf24;
-      color: #1e1b4b;
-      border: none;
-      padding: 6px 11px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      gap: 8px;
     }
 
     .user-badge {
       font-size: 12px;
       color: #fde68a;
       font-weight: 600;
-      max-width: 110px;
+      max-width: 115px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -104,19 +80,19 @@
       background: #7c3aed;
       color: #ffffff;
       border: none;
-      padding: 6px 13px;
+      padding: 7px 14px;
       border-radius: 6px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    /* Top Highlight Strip (inspired by top action pills) */
+    /* Top Highlight Strip */
     .top-quick-row {
       max-width: 1240px;
       margin: 10px auto 0;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
 
@@ -228,7 +204,7 @@
       white-space: nowrap;
     }
 
-    /* Spotlight Shelf (inspired by screenshot showcase card) */
+    /* Spotlight Shelf */
     .spotlight-box {
       background: linear-gradient(180deg, #5b21b6 0%, #ede9fe 58%, #ffffff 100%);
       border-radius: 10px;
@@ -471,7 +447,7 @@
       font-size: 14px;
     }
 
-    /* Bottom Navigation Bar (inspired by bottom nav in screenshot) */
+    /* Bottom Navigation Bar (All options except Cart here) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -495,7 +471,7 @@
       justify-content: center;
       gap: 2px;
       color: #475569;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       padding: 4px 2px;
       cursor: pointer;
@@ -679,7 +655,7 @@
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 6px;
-      padding: 10px 12px;
+      padding: 12px;
       font-size: 12px;
       display: flex;
       flex-direction: column;
@@ -884,17 +860,15 @@
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Header (Cart stays on top) -->
   <header>
     <div class="header-top">
       <div class="brand-box">
         <a href="#" class="logo">VELORA</a>
         <span>Explore <span>Plus</span></span>
       </div>
-      <div class="nav-actions" id="auth-area">
-        <button class="nav-btn" onclick="openWishlistModal()">Wishlist (<span id="wish-count">0</span>)</button>
-        <button class="admin-btn" onclick="openAdminModal()">Admin</button>
-        <button class="nav-btn" onclick="openAuthModal('login')">Login</button>
+      <div class="top-right-actions">
+        <span class="user-badge" id="header-user-badge"></span>
         <button class="bag-btn" onclick="toggleCart()">Cart (<span id="bag-count">0</span>)</button>
       </div>
     </div>
@@ -902,7 +876,6 @@
     <div class="top-quick-row">
       <button class="quick-tab gold" onclick="document.getElementById('spotlight-section').scrollIntoView({ behavior: 'smooth' })">Top Picks</button>
       <button class="quick-tab" onclick="filterByDiscount()">Best Offers</button>
-      <button class="quick-tab" onclick="openOrdersModal()">My Orders</button>
     </div>
 
     <div class="search-row">
@@ -946,7 +919,7 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation Bar -->
+  <!-- Bottom Navigation Bar (All options except Cart) -->
   <nav class="bottom-nav" aria-label="Bottom Navigation">
     <button class="bottom-btn active" id="bnav-home" onclick="goHome()">
       <span class="bottom-icon">⌂</span>
@@ -960,15 +933,32 @@
       <span class="bottom-icon">📦</span>
       <span>Orders</span>
     </button>
+    <button class="bottom-btn" id="bnav-profile" onclick="openProfileOrAuthModal()">
+      <span class="bottom-icon">👤</span>
+      <span id="bnav-profile-label">Profile</span>
+    </button>
     <button class="bottom-btn" id="bnav-admin" onclick="openAdminModal()">
       <span class="bottom-icon">⚙</span>
       <span>Admin</span>
     </button>
-    <button class="bottom-btn" id="bnav-cart" onclick="toggleCart()">
-      <span class="bottom-icon">🛒</span>
-      <span>Cart (<span id="bnav-bag-count">0</span>)</span>
-    </button>
   </nav>
+
+  <!-- Profile Modal (When Logged In) -->
+  <div class="modal-overlay" id="profile-modal" onclick="closeProfileOnBackdrop(event)">
+    <div class="panel-modal-box">
+      <button class="modal-close" onclick="closeProfileModal()">&times;</button>
+      <h3 style="font-size:17px;margin-bottom:12px;">My Profile</h3>
+      <div class="summary-box" style="margin-bottom:14px;">
+        <div><strong>Name:</strong> <span id="profile-name">-</span></div>
+        <div><strong>Email:</strong> <span id="profile-email">-</span></div>
+        <div><strong>Wishlist Items:</strong> <span id="profile-wish-total">0</span></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="auth-submit" onclick="closeProfileModal(); openOrdersModal();">VIEW MY ORDERS</button>
+        <button class="btn-del" style="padding:10px 14px;" onclick="logoutUser()">Logout</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Wishlist Modal -->
   <div class="modal-overlay" id="wishlist-modal" onclick="closeWishlistOnBackdrop(event)">
@@ -1425,50 +1415,50 @@
       document.getElementById('checkout-error').innerText = msg;
     }
 
-    function syncCounters() {
+    function syncHeaderAndBottomBar() {
       const bagCount = cart.reduce((sum, item) => sum + item.qty, 0);
-      const wEl = document.getElementById('wish-count');
       const bEl = document.getElementById('bag-count');
       const bwEl = document.getElementById('bnav-wish-count');
-      const bbEl = document.getElementById('bnav-bag-count');
-      if (wEl) wEl.innerText = wishlist.length;
+      const uBadge = document.getElementById('header-user-badge');
+      const pLabel = document.getElementById('bnav-profile-label');
+
       if (bEl) bEl.innerText = bagCount;
       if (bwEl) bwEl.innerText = wishlist.length;
-      if (bbEl) bbEl.innerText = bagCount;
-    }
-
-    function renderAuthHeader() {
-      const authArea = document.getElementById('auth-area');
-      const wishBtn = `<button class="nav-btn" onclick="openWishlistModal()">Wishlist (<span id="wish-count">${wishlist.length}</span>)</button>`;
-      const adminBtn = `<button class="admin-btn" onclick="openAdminModal()">Admin</button>`;
-      const bagCount = cart.reduce((sum, item) => sum + item.qty, 0);
-      const bagBtn = `<button class="bag-btn" onclick="toggleCart()">Cart (<span id="bag-count">${bagCount}</span>)</button>`;
 
       if (currentUser) {
-        const label = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'User');
-        authArea.innerHTML = `
-          <span class="user-badge">Hi, ${label}</span>
-          <button class="nav-btn" onclick="openOrdersModal()">My Orders</button>
-          ${wishBtn}
-          ${adminBtn}
-          <button class="nav-btn" onclick="logoutUser()">Logout</button>
-          ${bagBtn}
-        `;
+        const shortName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Profile');
+        if (uBadge) uBadge.innerText = `Hi, ${shortName}`;
+        if (pLabel) pLabel.innerText = shortName.slice(0, 10);
       } else {
-        authArea.innerHTML = `
-          ${wishBtn}
-          ${adminBtn}
-          <button class="nav-btn" onclick="openAuthModal('login')">Login</button>
-          ${bagBtn}
-        `;
+        if (uBadge) uBadge.innerText = "";
+        if (pLabel) pLabel.innerText = "Profile";
       }
-      syncCounters();
     }
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
-      renderAuthHeader();
+      syncHeaderAndBottomBar();
     });
+
+    /* Profile Modal Functions */
+    function openProfileOrAuthModal() {
+      if (!currentUser) {
+        openAuthModal('login');
+        return;
+      }
+      document.getElementById('profile-name').innerText = currentUser.displayName || "User";
+      document.getElementById('profile-email').innerText = currentUser.email || "-";
+      document.getElementById('profile-wish-total').innerText = wishlist.length;
+      document.getElementById('profile-modal').classList.add('open');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.remove('open');
+    }
+
+    function closeProfileOnBackdrop(e) {
+      if (e.target.id === 'profile-modal') closeProfileModal();
+    }
 
     /* Wishlist Modal Functions */
     function openWishlistModal() {
@@ -1805,7 +1795,7 @@
           await updateProfile(cred.user, { displayName: name });
         }
         currentUser = auth.currentUser;
-        renderAuthHeader();
+        syncHeaderAndBottomBar();
         closeAuthModal();
         e.target.reset();
       } catch (err) {
@@ -1819,6 +1809,7 @@
     async function logoutUser() {
       try {
         await signOut(auth);
+        closeProfileModal();
       } catch (err) {
         alert(err.message || "Logout mein dikkat aayi.");
       }
@@ -2011,7 +2002,7 @@
         wishlist.push(id);
       }
       localStorage.setItem('velora_wish', JSON.stringify(wishlist));
-      renderAuthHeader();
+      syncHeaderAndBottomBar();
       renderWishlistItems();
       applyFilters();
     }
@@ -2023,7 +2014,7 @@
     function saveAndRenderCart() {
       cart = cleanCart(cart);
       localStorage.setItem('velora_cart', JSON.stringify(cart));
-      renderAuthHeader();
+      syncHeaderAndBottomBar();
 
       const totalUnits = cart.reduce((sum, item) => sum + item.qty, 0);
       document.getElementById('drawer-item-count').innerText = cart.length;
@@ -2195,6 +2186,9 @@
       if (e.target.id === 'orders-modal') closeOrdersModal();
     }
 
+    window.openProfileOrAuthModal = openProfileOrAuthModal;
+    window.closeProfileModal = closeProfileModal;
+    window.closeProfileOnBackdrop = closeProfileOnBackdrop;
     window.openWishlistModal = openWishlistModal;
     window.closeWishlistModal = closeWishlistModal;
     window.closeWishlistOnBackdrop = closeWishlistOnBackdrop;
@@ -2241,7 +2235,7 @@
 
     renderCategoryBar();
     renderSpotlight();
-    renderAuthHeader();
+    syncHeaderAndBottomBar();
     applyFilters();
     saveAndRenderCart();
   </script>
