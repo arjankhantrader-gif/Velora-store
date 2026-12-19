@@ -575,6 +575,27 @@
       font-size: 13px;
     }
 
+    .coupon-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .coupon-msg {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      min-height: 16px;
+    }
+
+    .coupon-msg.ok {
+      color: #15803d;
+    }
+
+    .coupon-msg.err {
+      color: #dc2626;
+    }
+
     .auth-tabs {
       display: flex;
       gap: 8px;
@@ -632,6 +653,7 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .auth-error {
@@ -882,7 +904,7 @@
       <div class="promo-banner">
         <div>
           <h1>VELORA Festive & Daily Drop</h1>
-          <p>Fast delivery • Easy returns • Curated store picks</p>
+          <p>Use code <strong>VELORA10</strong> (10% off) or <strong>VELORA200</strong> (₹200 off ₹500+)</p>
         </div>
         <button class="promo-cta" onclick="document.getElementById('products-section').scrollIntoView({ behavior: 'smooth' })">EXPLORE</button>
       </div>
@@ -927,7 +949,6 @@
           <button class="back-home-btn" onclick="navigateTo('home')">← Back to Home</button>
         </div>
 
-        <!-- Logged-In Profile View -->
         <div id="profile-logged-in-view" style="display:none;">
           <div class="summary-box" style="margin-bottom:14px;">
             <div><strong>Name:</strong> <span id="profile-page-name">-</span></div>
@@ -941,7 +962,6 @@
           </div>
         </div>
 
-        <!-- Logged-Out Login / Signup View -->
         <div id="profile-auth-view">
           <div class="auth-tabs">
             <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
@@ -1112,7 +1132,20 @@
           <h2 class="subpage-title">Checkout & Delivery</h2>
           <button class="back-home-btn" onclick="navigateTo('home')">← Back to Home</button>
         </div>
+
         <div class="summary-box" id="checkout-summary" style="margin-bottom:12px;"></div>
+
+        <!-- Coupon Box -->
+        <div class="option-group">
+          <label for="coupon-input">Coupon Code (Try: VELORA10 or VELORA200)</label>
+          <div class="coupon-row">
+            <input type="text" id="coupon-input" class="auth-input" placeholder="Enter coupon code" />
+            <button type="button" class="btn-secondary" onclick="applyCouponCode()">Apply</button>
+            <button type="button" class="btn-del" onclick="clearCouponCode()">Remove</button>
+          </div>
+        </div>
+        <div class="coupon-msg" id="coupon-msg"></div>
+
         <div class="auth-error" id="checkout-error"></div>
 
         <form class="auth-form" id="checkout-form" onsubmit="placeOrder(event)">
@@ -1323,6 +1356,8 @@
     let onlyHighDiscount = false;
     let cart = cleanCart(JSON.parse(localStorage.getItem('velora_cart')) || []);
     let wishlist = JSON.parse(localStorage.getItem('velora_wish')) || [];
+    let appliedCoupon = localStorage.getItem('velora_coupon') || "";
+    let savedAddress = JSON.parse(localStorage.getItem('velora_saved_address')) || null;
     let currentUser = null;
     let currentPage = "home";
     let activeProductId = null;
@@ -1808,7 +1843,7 @@
           </div>
           <div style="color:#334155;">${o.customerName || 'Customer'} • ${o.phone || ''}</div>
           <div style="color:#64748b;font-size:11px;">${o.address || ''}</div>
-          <div style="font-weight:700;margin-top:4px;">Total: ₹${Number(o.totalAmount || 0).toLocaleString('en-IN')} (${o.paymentMethod || 'COD'})</div>
+          <div style="font-weight:700;margin-top:4px;">Total: ₹${Number(o.totalAmount || 0).toLocaleString('en-IN')}${o.couponCode ? ` (${o.couponCode})` : ''} • ${o.paymentMethod || 'COD'}</div>
         </div>
       `).join('');
     }
@@ -2038,8 +2073,66 @@
       if (currentPage === "profile") renderProfilePage();
     }
 
-    function getCartTotal() {
+    function getSubtotal() {
       return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
+    function calculateDiscount(subtotal, codeStr = appliedCoupon) {
+      const code = String(codeStr || "").trim().toUpperCase();
+      if (!code || subtotal <= 0) return { valid: false, code: "", amount: 0, message: "" };
+      if (code === "VELORA10") {
+        const amt = Math.round(subtotal * 0.10);
+        return { valid: true, code, amount: amt, message: `Coupon ${code} applied: 10% off (-₹${amt.toLocaleString('en-IN')})` };
+      }
+      if (code === "VELORA200") {
+        if (subtotal >= 500) {
+          const amt = Math.min(200, subtotal);
+          return { valid: true, code, amount: amt, message: `Coupon ${code} applied: ₹200 off (-₹${amt.toLocaleString('en-IN')})` };
+        }
+        return { valid: false, code, amount: 0, message: "VELORA200 ke liye kam se kam ₹500 ka cart zaroori hai." };
+      }
+      return { valid: false, code, amount: 0, message: "Invalid coupon code. Try VELORA10 or VELORA200." };
+    }
+
+    function getCartTotal() {
+      const sub = getSubtotal();
+      const disc = calculateDiscount(sub, appliedCoupon);
+      return Math.max(0, sub - (disc.valid ? disc.amount : 0));
+    }
+
+    function applyCouponCode() {
+      const inputEl = document.getElementById('coupon-input');
+      const msgEl = document.getElementById('coupon-msg');
+      const code = (inputEl?.value || "").trim().toUpperCase();
+      if (!code) {
+        msgEl.className = "coupon-msg err";
+        msgEl.innerText = "Pehle coupon code likhein.";
+        return;
+      }
+      const res = calculateDiscount(getSubtotal(), code);
+      if (res.valid) {
+        appliedCoupon = res.code;
+        localStorage.setItem('velora_coupon', appliedCoupon);
+        msgEl.className = "coupon-msg ok";
+        msgEl.innerText = res.message;
+      } else {
+        msgEl.className = "coupon-msg err";
+        msgEl.innerText = res.message;
+      }
+      renderCheckoutSummary();
+    }
+
+    function clearCouponCode() {
+      appliedCoupon = "";
+      localStorage.removeItem('velora_coupon');
+      const inputEl = document.getElementById('coupon-input');
+      const msgEl = document.getElementById('coupon-msg');
+      if (inputEl) inputEl.value = "";
+      if (msgEl) {
+        msgEl.className = "coupon-msg";
+        msgEl.innerText = "";
+      }
+      renderCheckoutSummary();
     }
 
     function saveAndRenderCart() {
@@ -2055,6 +2148,7 @@
       if (cart.length === 0) {
         cartItemsEl.innerHTML = '<p style="color:#777;font-size:13px;">Your cart is empty.</p>';
         document.getElementById('cart-total').innerText = '₹0';
+        if (currentPage === "checkout") renderCheckoutSummary();
         return;
       }
 
@@ -2072,7 +2166,8 @@
           <button class="cart-remove-btn" onclick="removeFromCart(${idx})">Remove</button>
         </div>
       `).join('');
-      document.getElementById('cart-total').innerText = '₹' + getCartTotal().toLocaleString('en-IN');
+      document.getElementById('cart-total').innerText = '₹' + getSubtotal().toLocaleString('en-IN');
+      if (currentPage === "checkout") renderCheckoutSummary();
     }
 
     function toggleCart() {
@@ -2094,15 +2189,61 @@
       navigateTo("checkout");
     }
 
-    function renderCheckoutPage() {
-      setCheckoutError("");
-      if (currentUser?.displayName && !document.getElementById('ship-name').value) {
-        document.getElementById('ship-name').value = currentUser.displayName;
+    function renderCheckoutSummary() {
+      const sub = getSubtotal();
+      const disc = calculateDiscount(sub, appliedCoupon);
+      const finalPayable = Math.max(0, sub - (disc.valid ? disc.amount : 0));
+      const msgEl = document.getElementById('coupon-msg');
+
+      if (msgEl && appliedCoupon) {
+        msgEl.className = disc.valid ? "coupon-msg ok" : "coupon-msg err";
+        msgEl.innerText = disc.message;
       }
+
       const lines = cart.map(i => `• ${i.name} (${i.variant}) × ${i.qty} = ₹${(i.price * i.qty).toLocaleString('en-IN')}`).join('<br>');
       document.getElementById('checkout-summary').innerHTML = cart.length
-        ? `<div>${lines}</div><div style="border-top:1px solid #cbd5e1;padding-top:6px;font-weight:700;">Total Payable: ₹${getCartTotal().toLocaleString('en-IN')}</div>`
+        ? `
+          <div>${lines}</div>
+          <div style="border-top:1px solid #cbd5e1;padding-top:6px;display:flex;justify-content:space-between;">
+            <span>Subtotal</span>
+            <strong>₹${sub.toLocaleString('en-IN')}</strong>
+          </div>
+          ${disc.valid ? `
+            <div style="display:flex;justify-content:space-between;color:#15803d;">
+              <span>Discount (${disc.code})</span>
+              <strong>-₹${disc.amount.toLocaleString('en-IN')}</strong>
+            </div>
+          ` : ''}
+          <div style="border-top:1px solid #cbd5e1;padding-top:6px;font-weight:700;display:flex;justify-content:space-between;">
+            <span>Total Payable</span>
+            <span>₹${finalPayable.toLocaleString('en-IN')}</span>
+          </div>
+        `
         : `<div>Your cart is empty.</div>`;
+    }
+
+    function renderCheckoutPage() {
+      setCheckoutError("");
+      const couponInput = document.getElementById('coupon-input');
+      if (couponInput && appliedCoupon) {
+        couponInput.value = appliedCoupon;
+      }
+
+      const nameInput = document.getElementById('ship-name');
+      const phoneInput = document.getElementById('ship-phone');
+      const addrInput = document.getElementById('ship-address');
+      const payInput = document.getElementById('pay-method');
+
+      if (savedAddress) {
+        if (nameInput && !nameInput.value) nameInput.value = savedAddress.customerName || currentUser?.displayName || "";
+        if (phoneInput && !phoneInput.value) phoneInput.value = savedAddress.phone || "";
+        if (addrInput && !addrInput.value) addrInput.value = savedAddress.address || "";
+        if (payInput && savedAddress.paymentMethod) payInput.value = savedAddress.paymentMethod;
+      } else if (nameInput && currentUser?.displayName && !nameInput.value) {
+        nameInput.value = currentUser.displayName;
+      }
+
+      renderCheckoutSummary();
     }
 
     async function placeOrder(e) {
@@ -2120,13 +2261,21 @@
       btn.disabled = true;
       btn.innerText = "PLACING ORDER...";
 
-      const orderData = {
-        userId: currentUser.uid,
-        userEmail: currentUser.email || "",
+      const sub = getSubtotal();
+      const disc = calculateDiscount(sub, appliedCoupon);
+      const finalTotal = Math.max(0, sub - (disc.valid ? disc.amount : 0));
+
+      const addressPayload = {
         customerName: document.getElementById('ship-name').value.trim(),
         phone: phoneDigits,
         address: document.getElementById('ship-address').value.trim(),
-        paymentMethod: document.getElementById('pay-method').value,
+        paymentMethod: document.getElementById('pay-method').value
+      };
+
+      const orderData = {
+        userId: currentUser.uid,
+        userEmail: currentUser.email || "",
+        ...addressPayload,
         items: cart.map((i) => ({
           id: i.id,
           name: i.name || "Product",
@@ -2134,13 +2283,20 @@
           price: Number(i.price) || 0,
           qty: Number(i.qty) || 1
         })),
-        totalAmount: getCartTotal(),
+        subtotalAmount: sub,
+        couponCode: disc.valid ? disc.code : "",
+        discountAmount: disc.valid ? disc.amount : 0,
+        totalAmount: finalTotal,
         status: "Order Placed",
         createdAt: serverTimestamp()
       };
 
       try {
         const docRef = await addDoc(collection(db, "orders"), orderData);
+        savedAddress = addressPayload;
+        localStorage.setItem('velora_saved_address', JSON.stringify(savedAddress));
+        appliedCoupon = "";
+        localStorage.removeItem('velora_coupon');
         cart = [];
         saveAndRenderCart();
         e.target.reset();
@@ -2195,7 +2351,7 @@
                 <span class="status-pill ${isCancelled ? 'cancelled' : ''}">${status}</span>
               </div>
               <div style="color:#475569;margin-bottom:4px;">${itemsText}</div>
-              <div style="font-weight:700;">Total: ₹${Number(o.totalAmount || 0).toLocaleString('en-IN')} • ${o.paymentMethod || 'COD'}</div>
+              <div style="font-weight:700;">Total: ₹${Number(o.totalAmount || 0).toLocaleString('en-IN')}${o.couponCode ? ` (${o.couponCode})` : ''} • ${o.paymentMethod || 'COD'}</div>
               <div style="color:#64748b;font-size:11px;margin-top:3px;">Deliver to: ${o.address || ''}</div>
               ${status === 'Order Placed' ? `<div style="margin-top:8px;"><button class="btn-del" onclick="cancelUserOrder('${o.id}')">Cancel Order</button></div>` : ''}
             </div>
@@ -2233,6 +2389,8 @@
     window.toggleWish = toggleWish;
     window.toggleCart = toggleCart;
     window.checkout = checkout;
+    window.applyCouponCode = applyCouponCode;
+    window.clearCouponCode = clearCouponCode;
     window.placeOrder = placeOrder;
     window.cancelUserOrder = cancelUserOrder;
 
