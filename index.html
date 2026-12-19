@@ -476,8 +476,15 @@
       font-size: 13px;
       font-weight: 600;
       color: #1e1b4b;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       line-height: 1.3;
+    }
+
+    .card-seller {
+      font-size: 11px;
+      color: #4338ca;
+      font-weight: 600;
+      margin-bottom: 5px;
     }
 
     .card-delivery {
@@ -614,8 +621,8 @@
       background: #ffffff;
       border-top: 1px solid #e2e8f0;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 6px 2px;
       z-index: 150;
       box-shadow: 0 -2px 10px rgba(30, 27, 75, 0.08);
     }
@@ -631,7 +638,7 @@
       color: #475569;
       font-size: 10px;
       font-weight: 600;
-      padding: 4px 2px;
+      padding: 4px 1px;
       cursor: pointer;
       font-family: inherit;
     }
@@ -642,7 +649,7 @@
     }
 
     .bottom-icon {
-      font-size: 15px;
+      font-size: 14px;
       line-height: 1;
     }
 
@@ -746,6 +753,17 @@
       white-space: nowrap;
     }
 
+    .btn-label {
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #fcd34d;
+      padding: 5px 9px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .auth-error {
       color: #dc2626;
       font-size: 12px;
@@ -816,6 +834,7 @@
       gap: 6px;
       align-items: center;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .btn-edit {
@@ -838,6 +857,56 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    /* Shipping Label Modal (Printable) */
+    .label-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 300;
+    }
+
+    .label-modal-overlay.open {
+      display: flex;
+    }
+
+    .label-modal-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 16px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+    }
+
+    .shipping-label-sheet {
+      border: 2px dashed #1e1b4b;
+      border-radius: 8px;
+      padding: 14px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12px;
+    }
+
+    .label-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .label-block {
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      line-height: 1.45;
     }
 
     /* Cart Drawer */
@@ -958,6 +1027,33 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #label-modal-overlay,
+      #label-modal-overlay * {
+        visibility: visible !important;
+      }
+      #label-modal-overlay {
+        position: static !important;
+        background: none !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .label-modal-card {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .shipping-label-sheet {
+        border: 2px solid #000 !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1000,7 +1096,7 @@
       </div>
 
       <div class="trust-strip">
-        <div class="trust-item"><strong>Fast Dispatch</strong>2–4 days delivery</div>
+        <div class="trust-item"><strong>Multi-Seller Store</strong>Verified seller shops</div>
         <div class="trust-item"><strong>Easy Returns</strong>7-day return window</div>
         <div class="trust-item"><strong>COD & UPI</strong>Flexible payment</div>
       </div>
@@ -1027,16 +1123,16 @@
 
       <footer class="store-footer">
         <div>
-          <h4>VELORA Store</h4>
-          <p>Everyday essentials, watches, bags, accessories, and fragrances curated for daily comfort.</p>
+          <h4>VELORA Marketplace</h4>
+          <p>Multiple sellers can create a selling account and list products alongside VELORA essentials.</p>
         </div>
         <div>
-          <h4>Shipping & Returns</h4>
-          <p>Standard delivery within 2–4 business days. Easy 7-day replacement/return on eligible items.</p>
+          <h4>Shipping & Labels</h4>
+          <p>Orders generate a printable shipping label with buyer address, phone, items, and order ID.</p>
         </div>
         <div>
           <h4>Offers & Support</h4>
-          <p>Apply <strong>VELORA10</strong> or <strong>VELORA200</strong> at checkout. Track orders anytime from the Orders tab.</p>
+          <p>Apply <strong>VELORA10</strong> or <strong>VELORA200</strong> at checkout. Track orders anytime from Orders.</p>
         </div>
       </footer>
     </section>
@@ -1065,11 +1161,12 @@
           <div class="summary-box" style="margin-bottom:14px;">
             <div><strong>Name:</strong> <span id="profile-page-name">-</span></div>
             <div><strong>Email:</strong> <span id="profile-page-email">-</span></div>
+            <div><strong>Seller Shop:</strong> <span id="profile-page-shop">Not a seller yet</span></div>
             <div><strong>Saved Wishlist Items:</strong> <span id="profile-page-wish">0</span></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="auth-submit" style="flex:1;" onclick="navigateTo('orders')">MY ORDERS</button>
-            <button class="btn-secondary" onclick="navigateTo('wishlist')">MY WISHLIST</button>
+            <button class="auth-submit" style="flex:1;" onclick="navigateTo('seller')">SELLER ACCOUNT</button>
+            <button class="btn-secondary" onclick="navigateTo('orders')">MY ORDERS</button>
             <button class="btn-del" style="padding:10px 14px;" onclick="logoutUser()">Logout</button>
           </div>
         </div>
@@ -1112,7 +1209,100 @@
       </div>
     </section>
 
-    <!-- PAGE 4: ADMIN PAGE -->
+    <!-- PAGE 4: SELLER ACCOUNT & PRODUCTS PAGE -->
+    <section id="page-seller" class="page-view">
+      <div class="subpage-card">
+        <div class="subpage-top">
+          <h2 class="subpage-title">Seller Account & Store</h2>
+          <button class="back-home-btn" onclick="navigateTo('home')">← Back to Home</button>
+        </div>
+
+        <div class="auth-error" id="seller-error"></div>
+
+        <!-- Step 1: Register / Edit Seller Shop Profile -->
+        <div class="summary-box" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong>Active Seller Account:</strong>
+              <span id="active-seller-summary">Koi seller account select/create nahi hua hai</span>
+            </div>
+            <select id="seller-switcher" class="sort-select" onchange="switchActiveSeller(this.value)">
+              <option value="">-- Select Seller Account --</option>
+            </select>
+          </div>
+        </div>
+
+        <form class="auth-form" id="seller-register-form" onsubmit="saveSellerAccount(event)" style="margin-bottom:18px;">
+          <h4 style="font-size:13px;">Create / Update Selling Account</h4>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="option-group">
+              <label for="seller-shop-name">Shop / Brand Name</label>
+              <input type="text" id="seller-shop-name" class="auth-input" placeholder="e.g. Aarav Craft Studio" required />
+            </div>
+            <div class="option-group">
+              <label for="seller-owner-name">Seller Name</label>
+              <input type="text" id="seller-owner-name" class="auth-input" placeholder="Your full name" required />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="option-group">
+              <label for="seller-phone">Contact Phone</label>
+              <input type="tel" id="seller-phone" class="auth-input" placeholder="10-digit mobile number" required />
+            </div>
+            <div class="option-group">
+              <label for="seller-city">Pickup City / Address</label>
+              <input type="text" id="seller-city" class="auth-input" placeholder="e.g. Lucknow, UP" required />
+            </div>
+          </div>
+          <button type="submit" class="auth-submit">SAVE SELLER ACCOUNT</button>
+        </form>
+
+        <!-- Step 2: Add Product Under Active Seller -->
+        <div id="seller-product-panel" style="display:none;border-top:1px solid #e2e8f0;padding-top:14px;">
+          <h4 style="font-size:13px;margin-bottom:8px;">Add Product to Sell on VELORA</h4>
+          <form class="auth-form" id="seller-add-product-form" onsubmit="addSellerProduct(event)" style="margin-bottom:16px;">
+            <div class="option-group">
+              <label for="sp-name">Product Name</label>
+              <input type="text" id="sp-name" class="auth-input" placeholder="e.g. Handmade Brass Lamp" required />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="option-group">
+                <label for="sp-cat">Category</label>
+                <input type="text" id="sp-cat" list="category-suggestions" class="auth-input" placeholder="e.g. Home Decor" required />
+              </div>
+              <div class="option-group">
+                <label for="sp-variants">Variants (comma separated)</label>
+                <input type="text" id="sp-variants" class="auth-input" placeholder="e.g. Small, Medium" />
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="option-group">
+                <label for="sp-price">Selling Price (₹)</label>
+                <input type="number" id="sp-price" class="auth-input" min="1" placeholder="999" required />
+              </div>
+              <div class="option-group">
+                <label for="sp-mrp">MRP (₹)</label>
+                <input type="number" id="sp-mrp" class="auth-input" min="1" placeholder="1499" required />
+              </div>
+            </div>
+            <div class="option-group">
+              <label for="sp-img">Image URL</label>
+              <input type="url" id="sp-img" class="auth-input" placeholder="https://..." required />
+            </div>
+            <div class="option-group">
+              <label for="sp-desc">Description</label>
+              <input type="text" id="sp-desc" class="auth-input" placeholder="Short product details..." required />
+            </div>
+            <button type="submit" class="auth-submit">+ PUBLISH PRODUCT</button>
+          </form>
+
+          <h4 style="font-size:13px;margin-bottom:8px;">My Listed Products</h4>
+          <div id="seller-products-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: ADMIN PAGE -->
     <section id="page-admin" class="page-view">
       <div class="subpage-card">
         <div class="subpage-top">
@@ -1132,7 +1322,7 @@
         <div id="admin-dashboard" style="display:none;">
           <div class="auth-tabs">
             <button class="auth-tab active" id="admin-tab-products" onclick="switchAdminTab('products')">Products</button>
-            <button class="auth-tab" id="admin-tab-orders" onclick="switchAdminTab('orders')">All Orders</button>
+            <button class="auth-tab" id="admin-tab-orders" onclick="switchAdminTab('orders')">All Orders & Labels</button>
           </div>
 
           <div id="admin-section-products">
@@ -1213,7 +1403,7 @@
       </div>
     </section>
 
-    <!-- PAGE 5: WISHLIST PAGE -->
+    <!-- PAGE 6: WISHLIST PAGE -->
     <section id="page-wishlist" class="page-view">
       <div class="subpage-card">
         <div class="subpage-top">
@@ -1224,7 +1414,7 @@
       </div>
     </section>
 
-    <!-- PAGE 6: ORDERS PAGE -->
+    <!-- PAGE 7: ORDERS PAGE -->
     <section id="page-orders" class="page-view">
       <div class="subpage-card">
         <div class="subpage-top">
@@ -1237,7 +1427,7 @@
       </div>
     </section>
 
-    <!-- PAGE 7: CHECKOUT PAGE -->
+    <!-- PAGE 8: CHECKOUT PAGE -->
     <section id="page-checkout" class="page-view">
       <div class="subpage-card">
         <div class="subpage-top">
@@ -1285,6 +1475,23 @@
     </section>
   </div>
 
+  <!-- Printable Shipping Label Modal -->
+  <div class="label-modal-overlay" id="label-modal-overlay">
+    <div class="label-modal-card">
+      <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:15px;">Parcel Shipping Label</h3>
+        <button onclick="closeShippingLabel()" style="border:none;background:none;font-size:20px;cursor:pointer;">&times;</button>
+      </div>
+
+      <div id="shipping-label-content" class="shipping-label-sheet"></div>
+
+      <div class="no-print" style="display:flex;gap:8px;margin-top:12px;">
+        <button class="auth-submit" onclick="window.print()">PRINT LABEL</button>
+        <button class="btn-secondary" onclick="closeShippingLabel()">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Bottom Navigation Bar (All options except Cart) -->
   <nav class="bottom-nav" aria-label="Bottom Navigation">
     <button class="bottom-btn active" id="bnav-home" onclick="goHome()">
@@ -1293,11 +1500,15 @@
     </button>
     <button class="bottom-btn" id="bnav-wish" onclick="navigateTo('wishlist')">
       <span class="bottom-icon">♥</span>
-      <span>Wishlist (<span id="bnav-wish-count">0</span>)</span>
+      <span>Wish (<span id="bnav-wish-count">0</span>)</span>
     </button>
     <button class="bottom-btn" id="bnav-orders" onclick="navigateTo('orders')">
       <span class="bottom-icon">📦</span>
       <span>Orders</span>
+    </button>
+    <button class="bottom-btn" id="bnav-seller" onclick="navigateTo('seller')">
+      <span class="bottom-icon">🏪</span>
+      <span>Seller</span>
     </button>
     <button class="bottom-btn" id="bnav-profile" onclick="navigateTo('profile')">
       <span class="bottom-icon">👤</span>
@@ -1377,6 +1588,8 @@
         id: 1,
         name: "Minimalist White Watch",
         category: "Watches",
+        sellerShop: "VELORA Official",
+        sellerCity: "Mumbai, MH",
         price: 3499,
         mrp: 4999,
         rating: "4.4 ★",
@@ -1389,6 +1602,8 @@
         id: 2,
         name: "Quilted Leather Bag",
         category: "Bags",
+        sellerShop: "VELORA Official",
+        sellerCity: "Mumbai, MH",
         price: 5999,
         mrp: 8499,
         rating: "4.6 ★",
@@ -1401,6 +1616,8 @@
         id: 3,
         name: "Classic Aviator Shades",
         category: "Accessories",
+        sellerShop: "VELORA Official",
+        sellerCity: "Mumbai, MH",
         price: 1899,
         mrp: 2999,
         rating: "4.2 ★",
@@ -1413,6 +1630,8 @@
         id: 4,
         name: "Signature Perfume",
         category: "Fragrance",
+        sellerShop: "VELORA Official",
+        sellerCity: "Mumbai, MH",
         price: 2799,
         mrp: 3999,
         rating: "4.5 ★",
@@ -1420,30 +1639,6 @@
         img: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80",
         desc: "Warm woody and amber fragrance crafted for everyday and evening wear.",
         variants: ["50 ml", "100 ml"]
-      },
-      {
-        id: 5,
-        name: "Chronograph Black Watch",
-        category: "Watches",
-        price: 4499,
-        mrp: 6499,
-        rating: "4.3 ★",
-        inStock: true,
-        img: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80",
-        desc: "Matte black dial with classic styling and durable everyday strap.",
-        variants: ["Standard Fit", "Adjustable Fit"]
-      },
-      {
-        id: 6,
-        name: "Leather Tote Bag",
-        category: "Bags",
-        price: 4999,
-        mrp: 6999,
-        rating: "4.4 ★",
-        inStock: true,
-        img: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80",
-        desc: "Spacious everyday tote with room for essentials, notebook, and travel pouch.",
-        variants: ["Classic Tote", "Zipper Tote"]
       }
     ];
 
@@ -1452,6 +1647,8 @@
         id: item.id,
         name: item.name || "Product",
         category: item.category || "General",
+        sellerShop: item.sellerShop || "VELORA Official",
+        sellerCity: item.sellerCity || "VELORA Hub",
         price: Number(item.price) || 0,
         mrp: Number(item.mrp) || Number(item.price) || 0,
         rating: item.rating || "4.3 ★",
@@ -1463,6 +1660,8 @@
       }));
 
     let products = JSON.parse(localStorage.getItem('velora_products')) || defaultProducts;
+    let sellers = JSON.parse(localStorage.getItem('velora_sellers')) || [];
+    let activeSellerId = localStorage.getItem('velora_active_seller_id') || "";
     let selectedCategory = "All";
     let onlyHighDiscount = false;
     let cart = cleanCart(JSON.parse(localStorage.getItem('velora_cart')) || []);
@@ -1475,8 +1674,9 @@
     let activeProductId = null;
     let isAdminUnlocked = false;
     let allAdminOrders = [];
+    let allUserOrders = [];
 
-    const validPages = ["home", "product", "profile", "admin", "wishlist", "orders", "checkout"];
+    const validPages = ["home", "product", "profile", "seller", "admin", "wishlist", "orders", "checkout"];
 
     function navigateTo(page, productId = null, pushState = true) {
       const targetPage = validPages.includes(page) ? page : "home";
@@ -1494,6 +1694,7 @@
         home: 'bnav-home',
         wishlist: 'bnav-wish',
         orders: 'bnav-orders',
+        seller: 'bnav-seller',
         profile: 'bnav-profile',
         admin: 'bnav-admin'
       };
@@ -1518,6 +1719,8 @@
         renderDedicatedProductPage(activeProductId);
       } else if (targetPage === "profile") {
         renderProfilePage();
+      } else if (targetPage === "seller") {
+        renderSellerPage();
       } else if (targetPage === "admin") {
         renderAdminPage();
       } else if (targetPage === "wishlist") {
@@ -1586,6 +1789,7 @@
       renderSpotlight();
       applyFilters();
       renderAdminProducts();
+      renderSellerProducts();
       renderWishlistItems();
       if (currentPage === "product" && activeProductId) {
         renderDedicatedProductPage(activeProductId);
@@ -1598,6 +1802,10 @@
 
     function setCheckoutError(msg = "") {
       document.getElementById('checkout-error').innerText = msg;
+    }
+
+    function getActiveSeller() {
+      return sellers.find(s => String(s.id) === String(activeSellerId)) || sellers[0] || null;
     }
 
     function syncHeaderAndBottomBar() {
@@ -1624,6 +1832,7 @@
       const loggedInBox = document.getElementById('profile-logged-in-view');
       const authBox = document.getElementById('profile-auth-view');
       const heading = document.getElementById('profile-page-heading');
+      const activeSeller = getActiveSeller();
 
       if (currentUser) {
         heading.innerText = "My Profile";
@@ -1631,6 +1840,9 @@
         authBox.style.display = "none";
         document.getElementById('profile-page-name').innerText = currentUser.displayName || "User";
         document.getElementById('profile-page-email').innerText = currentUser.email || "-";
+        document.getElementById('profile-page-shop').innerText = activeSeller
+          ? `${activeSeller.shopName} (${activeSeller.city})`
+          : "Not created yet";
         document.getElementById('profile-page-wish').innerText = wishlist.length;
       } else {
         heading.innerText = "Login / Sign Up";
@@ -1646,6 +1858,220 @@
         renderProfilePage();
       }
     });
+
+    /* Seller Account Functions */
+    function renderSellerPage() {
+      document.getElementById('seller-error').innerText = "";
+      const switcher = document.getElementById('seller-switcher');
+      const summaryEl = document.getElementById('active-seller-summary');
+      const prodPanel = document.getElementById('seller-product-panel');
+
+      if (sellers.length && !activeSellerId) {
+        activeSellerId = String(sellers[0].id);
+        localStorage.setItem('velora_active_seller_id', activeSellerId);
+      }
+
+      switcher.innerHTML = `<option value="">-- Select Seller Account --</option>` + sellers.map(s => `
+        <option value="${s.id}" ${String(s.id) === String(activeSellerId) ? 'selected' : ''}>${s.shopName} (${s.ownerName})</option>
+      `).join('');
+
+      const active = getActiveSeller();
+      if (active) {
+        summaryEl.innerText = `${active.shopName} • Owner: ${active.ownerName} • Pickup: ${active.city}`;
+        prodPanel.style.display = "block";
+        if (!document.getElementById('seller-shop-name').value) {
+          document.getElementById('seller-shop-name').value = active.shopName;
+          document.getElementById('seller-owner-name').value = active.ownerName;
+          document.getElementById('seller-phone').value = active.phone;
+          document.getElementById('seller-city').value = active.city;
+        }
+      } else {
+        summaryEl.innerText = "Pehle apna Seller Account banayein.";
+        prodPanel.style.display = "none";
+      }
+
+      renderSellerProducts();
+    }
+
+    function saveSellerAccount(e) {
+      e.preventDefault();
+      const shopName = document.getElementById('seller-shop-name').value.trim();
+      const ownerName = document.getElementById('seller-owner-name').value.trim();
+      const phoneDigits = document.getElementById('seller-phone').value.replace(/\D/g, '');
+      const city = document.getElementById('seller-city').value.trim();
+
+      if (phoneDigits.length !== 10) {
+        document.getElementById('seller-error').innerText = "Kripya sahi 10-digit mobile number daalein.";
+        return;
+      }
+
+      document.getElementById('seller-error').innerText = "";
+      const existingIdx = sellers.findIndex(s => String(s.id) === String(activeSellerId));
+
+      if (existingIdx !== -1) {
+        sellers[existingIdx] = {
+          ...sellers[existingIdx],
+          shopName,
+          ownerName,
+          phone: phoneDigits,
+          city
+        };
+      } else {
+        const newId = `seller_${Date.now()}`;
+        sellers.push({
+          id: newId,
+          shopName,
+          ownerName,
+          phone: phoneDigits,
+          city
+        });
+        activeSellerId = newId;
+        localStorage.setItem('velora_active_seller_id', activeSellerId);
+      }
+
+      localStorage.setItem('velora_sellers', JSON.stringify(sellers));
+      renderSellerPage();
+      alert("Seller account save ho gaya! Ab aap apne products list kar sakte hain.");
+    }
+
+    function switchActiveSeller(id) {
+      activeSellerId = id;
+      localStorage.setItem('velora_active_seller_id', activeSellerId);
+      const active = getActiveSeller();
+      if (active) {
+        document.getElementById('seller-shop-name').value = active.shopName;
+        document.getElementById('seller-owner-name').value = active.ownerName;
+        document.getElementById('seller-phone').value = active.phone;
+        document.getElementById('seller-city').value = active.city;
+      }
+      renderSellerPage();
+    }
+
+    function addSellerProduct(e) {
+      e.preventDefault();
+      const active = getActiveSeller();
+      if (!active) {
+        document.getElementById('seller-error').innerText = "Pehle seller account create karein.";
+        return;
+      }
+
+      const name = document.getElementById('sp-name').value.trim();
+      const category = document.getElementById('sp-cat').value.trim() || "General";
+      const variants = parseVariantsInput(document.getElementById('sp-variants').value);
+      const price = Number(document.getElementById('sp-price').value);
+      const mrp = Number(document.getElementById('sp-mrp').value) || price;
+      const img = document.getElementById('sp-img').value.trim();
+      const desc = document.getElementById('sp-desc').value.trim();
+
+      const nextId = products.length ? Math.max(...products.map(p => Number(p.id) || 0)) + 1 : 1;
+      products.push({
+        id: nextId,
+        name,
+        category,
+        sellerId: active.id,
+        sellerShop: active.shopName,
+        sellerCity: active.city,
+        price,
+        mrp,
+        rating: "4.5 ★",
+        inStock: true,
+        img,
+        desc,
+        variants
+      });
+
+      saveProducts();
+      e.target.reset();
+      alert(`"${name}" aapki shop (${active.shopName}) ke naam se store par publish ho gaya!`);
+    }
+
+    function renderSellerProducts() {
+      const el = document.getElementById('seller-products-list');
+      if (!el) return;
+      const active = getActiveSeller();
+      if (!active) {
+        el.innerHTML = "";
+        return;
+      }
+
+      const mine = products.filter(p => String(p.sellerId) === String(active.id));
+      if (!mine.length) {
+        el.innerHTML = '<p style="font-size:12px;color:#64748b;">Is seller account ke under abhi koi product list nahi hai.</p>';
+        return;
+      }
+
+      el.innerHTML = mine.map(p => `
+        <div class="admin-row">
+          <div>
+            <strong>${p.name}</strong> • <span style="color:#64748b;">${p.category}</span><br>
+            <span>₹${Number(p.price).toLocaleString('en-IN')}</span> • <span style="color:#4338ca;font-size:11px;">${p.sellerShop}</span>
+          </div>
+          <div class="admin-actions">
+            <button class="btn-del" onclick="deleteProduct(${p.id})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* Shipping Label Modal */
+    function openShippingLabel(orderId, sourceList = "auto") {
+      let order = null;
+      if (sourceList === "admin") {
+        order = allAdminOrders.find(o => o.id === orderId);
+      } else if (sourceList === "user") {
+        order = allUserOrders.find(o => o.id === orderId);
+      } else {
+        order = allUserOrders.find(o => o.id === orderId) || allAdminOrders.find(o => o.id === orderId);
+      }
+
+      if (!order) {
+        alert("Order label details nahi mil sakin.");
+        return;
+      }
+
+      const itemsHtml = (order.items || []).map(it => `
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+          <span>${it.name} (${it.variant || "Standard"}) × ${it.qty}</span>
+          <strong>₹${(Number(it.price || 0) * Number(it.qty || 1)).toLocaleString('en-IN')}</strong>
+        </div>
+      `).join('');
+
+      document.getElementById('shipping-label-content').innerHTML = `
+        <div class="label-header-row">
+          <div>
+            <strong style="font-size:16px;letter-spacing:1px;">VELORA</strong>
+            <div style="font-size:10px;color:#475569;">PARCEL SHIPPING LABEL</div>
+          </div>
+          <div style="text-align:right;">
+            <strong>ORDER #${order.id.slice(0, 8).toUpperCase()}</strong>
+            <div style="font-size:10px;">${order.paymentMethod || 'COD'}</div>
+          </div>
+        </div>
+
+        <div class="label-block">
+          <div style="font-size:10px;font-weight:700;color:#475569;">DELIVER TO (CUSTOMER):</div>
+          <div style="font-size:14px;font-weight:700;margin-top:2px;">${order.customerName || 'Customer'}</div>
+          <div>Phone: <strong>${order.phone || '-'}</strong></div>
+          <div>Address: <strong>${order.address || '-'}</strong></div>
+        </div>
+
+        <div class="label-block">
+          <div style="font-size:10px;font-weight:700;color:#475569;margin-bottom:4px;">ITEMS IN PARCEL:</div>
+          ${itemsHtml}
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;">
+          <span>COLLECT / TOTAL: ₹${Number(order.totalAmount || 0).toLocaleString('en-IN')}</span>
+          <span style="font-size:11px;border:1px solid #0f172a;padding:2px 6px;border-radius:3px;">${order.status || 'Order Placed'}</span>
+        </div>
+      `;
+
+      document.getElementById('label-modal-overlay').classList.add('open');
+    }
+
+    function closeShippingLabel() {
+      document.getElementById('label-modal-overlay').classList.remove('open');
+    }
 
     /* Dedicated Product Page + Reviews */
     function openProductPage(id) {
@@ -1745,6 +2171,7 @@
             <p style="font-size:13px;color:#475569;line-height:1.5;">${product.desc || ""}</p>
 
             <div class="spec-list">
+              <div><strong>Seller Shop:</strong> ${product.sellerShop || "VELORA Official"} (${product.sellerCity || "VELORA Hub"})</div>
               <div><strong>Category:</strong> ${product.category || "General"}</div>
               <div><strong>Availability:</strong> ${available ? "In Stock (Ready to ship)" : "Currently Out of Stock"}</div>
               <div><strong>Delivery:</strong> Estimated delivery in 2–4 business days</div>
@@ -1927,6 +2354,8 @@
         id: nextId,
         name,
         category,
+        sellerShop: "VELORA Official",
+        sellerCity: "VELORA Hub",
         price,
         mrp,
         rating,
@@ -1962,7 +2391,7 @@
           <div class="admin-row">
             <div>
               <strong>${p.name}</strong> • <span style="color:#64748b;">${p.category}</span><br>
-              <span>₹${Number(p.price).toLocaleString('en-IN')}</span> • <span style="color:#64748b;font-size:11px;">${stockLabel} • ${variantLabel}</span>
+              <span>₹${Number(p.price).toLocaleString('en-IN')}</span> • <span style="color:#4338ca;font-size:11px;">${p.sellerShop || 'VELORA Official'}</span> • <span style="color:#64748b;font-size:11px;">${stockLabel} • ${variantLabel}</span>
             </div>
             <div class="admin-actions">
               <button class="btn-edit" onclick="startEditProduct(${p.id})">Edit</button>
@@ -2011,15 +2440,18 @@
 
       el.innerHTML = filtered.map(o => `
         <div class="order-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
             <strong>Order #${o.id.slice(0, 8)}</strong>
-            <select onchange="updateOrderStatus('${o.id}', this.value)" style="padding:4px 6px;font-size:11px;border:1px solid #cbd5e1;border-radius:3px;">
-              <option value="Order Placed" ${o.status === 'Order Placed' ? 'selected' : ''}>Order Placed</option>
-              <option value="Packed" ${o.status === 'Packed' ? 'selected' : ''}>Packed</option>
-              <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
-              <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
-              <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
-            </select>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="btn-label" onclick="openShippingLabel('${o.id}', 'admin')">Print Label</button>
+              <select onchange="updateOrderStatus('${o.id}', this.value)" style="padding:4px 6px;font-size:11px;border:1px solid #cbd5e1;border-radius:3px;">
+                <option value="Order Placed" ${o.status === 'Order Placed' ? 'selected' : ''}>Order Placed</option>
+                <option value="Packed" ${o.status === 'Packed' ? 'selected' : ''}>Packed</option>
+                <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+              </select>
+            </div>
           </div>
           <div style="color:#334155;">${o.customerName || 'Customer'} • ${o.phone || ''}</div>
           <div style="color:#64748b;font-size:11px;">${o.address || ''}</div>
@@ -2147,7 +2579,9 @@
       const sort = document.getElementById('sort-filter').value;
 
       let filtered = products.filter(p => {
-        const matchSearch = p.name.toLowerCase().includes(queryText) || (p.category || "").toLowerCase().includes(queryText);
+        const matchSearch = p.name.toLowerCase().includes(queryText)
+          || (p.category || "").toLowerCase().includes(queryText)
+          || (p.sellerShop || "").toLowerCase().includes(queryText);
         const matchCategory = selectedCategory === 'All' || p.category === selectedCategory;
         const mrpVal = Number(p.mrp) || Number(p.price) || 0;
         const priceVal = Number(p.price) || 0;
@@ -2190,6 +2624,7 @@
               <img src="${p.img}" alt="${p.name}">
               <div class="card-cat">${p.category || "General"}</div>
               <div class="card-title">${p.name}</div>
+              <div class="card-seller">By ${p.sellerShop || "VELORA Official"}</div>
               <div>
                 <span class="rating-tag">${p.rating || "4.4 ★"}</span>
                 ${!available ? `<span class="out-stock-tag">Out of Stock</span>` : ''}
@@ -2199,7 +2634,7 @@
                 ${mrpVal > priceVal ? `<span class="price-old">₹${mrpVal.toLocaleString('en-IN')}</span>` : ''}
                 ${discount > 0 ? `<span class="discount-text">${discount}% off</span>` : ''}
               </div>
-              <div class="card-delivery">Free/Fast 2–4d delivery</div>
+              <div class="card-delivery">Fast 2–4d delivery</div>
             </div>
             <div class="card-actions">
               <button class="btn-add" ${available ? '' : 'disabled'} onclick="addToCart(${p.id})">${available ? 'ADD TO CART' : 'OUT OF STOCK'}</button>
@@ -2455,6 +2890,7 @@
         items: cart.map((i) => ({
           id: i.id,
           name: i.name || "Product",
+          sellerShop: i.sellerShop || "VELORA Official",
           variant: i.variant || "Standard",
           price: Number(i.price) || 0,
           qty: Number(i.qty) || 1
@@ -2512,19 +2948,23 @@
         const q = query(collection(db, "orders"), where("userId", "==", currentUser.uid));
         const snap = await getDocs(q);
         if (snap.empty) {
+          allUserOrders = [];
           listEl.innerHTML = '<p style="font-size:13px;color:#64748b;">Aapne abhi tak koi order place nahi kiya hai.</p>';
           return;
         }
-        const orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        listEl.innerHTML = orders.map(o => {
+        allUserOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        listEl.innerHTML = allUserOrders.map(o => {
           const itemsText = (o.items || []).map(it => `${it.name} (${it.variant || "Standard"}) × ${it.qty}`).join(', ');
           const status = o.status || 'Order Placed';
           const isCancelled = status === 'Cancelled';
           return `
             <div class="order-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;flex-wrap:wrap;">
                 <strong>Order #${o.id.slice(0, 8)}</strong>
-                <span class="status-pill ${isCancelled ? 'cancelled' : ''}">${status}</span>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button class="btn-label" onclick="openShippingLabel('${o.id}', 'user')">Print Label</button>
+                  <span class="status-pill ${isCancelled ? 'cancelled' : ''}">${status}</span>
+                </div>
               </div>
               <div style="color:#475569;margin-bottom:4px;">${itemsText}</div>
               <div style="font-weight:700;">Total: ₹${Number(o.totalAmount || 0).toLocaleString('en-IN')}${o.couponCode ? ` (${o.couponCode})` : ''} • ${o.paymentMethod || 'COD'}</div>
@@ -2543,6 +2983,11 @@
     window.renderDedicatedProductPage = renderDedicatedProductPage;
     window.addPageProductToCart = addPageProductToCart;
     window.addProductReview = addProductReview;
+    window.saveSellerAccount = saveSellerAccount;
+    window.switchActiveSeller = switchActiveSeller;
+    window.addSellerProduct = addSellerProduct;
+    window.openShippingLabel = openShippingLabel;
+    window.closeShippingLabel = closeShippingLabel;
     window.unlockAdmin = unlockAdmin;
     window.switchAdminTab = switchAdminTab;
     window.startEditProduct = startEditProduct;
