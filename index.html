@@ -501,6 +501,17 @@
       cursor: not-allowed;
     }
 
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .auth-error {
       color: #dc2626;
       font-size: 12px;
@@ -560,11 +571,23 @@
       flex-shrink: 0;
     }
 
-    .wish-actions {
+    .wish-actions,
+    .admin-actions {
       display: flex;
       gap: 6px;
       align-items: center;
       flex-shrink: 0;
+    }
+
+    .btn-edit {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+      padding: 5px 9px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .btn-del {
@@ -624,12 +647,39 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid #f1f5f9;
-      padding-bottom: 8px;
+      padding-bottom: 10px;
       font-size: 13px;
       gap: 8px;
     }
 
-    .cart-item button {
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #18181b;
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .qty-val {
+      min-width: 18px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cart-remove-btn {
       background: none;
       border: none;
       color: #dc2626;
@@ -751,7 +801,9 @@
 
         <!-- Admin Products Tab -->
         <div id="admin-section-products">
-          <form class="auth-form" id="add-product-form" onsubmit="addNewProduct(event)" style="margin-bottom:16px;">
+          <h4 id="admin-form-title" style="font-size:13px;margin-bottom:8px;">Add New Product</h4>
+          <form class="auth-form" id="add-product-form" onsubmit="saveProductForm(event)" style="margin-bottom:16px;">
+            <input type="hidden" id="edit-prod-id" />
             <div class="option-group">
               <label for="new-prod-name">Product Name</label>
               <input type="text" id="new-prod-name" class="auth-input" placeholder="e.g. Classic Leather Belt" required />
@@ -789,7 +841,10 @@
               <label for="new-prod-desc">Short Description</label>
               <input type="text" id="new-prod-desc" class="auth-input" placeholder="Product details..." required />
             </div>
-            <button type="submit" class="auth-submit">+ ADD PRODUCT TO STORE</button>
+            <div style="display:flex;gap:8px;">
+              <button type="submit" class="auth-submit" id="save-prod-btn">+ ADD PRODUCT TO STORE</button>
+              <button type="button" class="btn-secondary" id="cancel-edit-btn" style="display:none;" onclick="resetProductForm()">Cancel</button>
+            </div>
           </form>
 
           <h4 style="font-size:13px;margin-bottom:8px;">Current Products</h4>
@@ -1161,7 +1216,7 @@
       `).join('');
     }
 
-    /* Admin Modal Functions */
+    /* Admin Panel Functions */
     function openAdminModal() {
       document.getElementById('admin-lock-error').innerText = "";
       document.getElementById('admin-lock-box').style.display = isAdminUnlocked ? 'none' : 'block';
@@ -1205,8 +1260,35 @@
       if (!isProds) loadAdminOrders();
     }
 
-    function addNewProduct(e) {
+    function startEditProduct(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      document.getElementById('edit-prod-id').value = prod.id;
+      document.getElementById('new-prod-name').value = prod.name || "";
+      document.getElementById('new-prod-cat').value = prod.category || "Accessories";
+      document.getElementById('new-prod-rating').value = prod.rating || "4.5 ★";
+      document.getElementById('new-prod-price').value = prod.price || "";
+      document.getElementById('new-prod-mrp').value = prod.mrp || prod.price || "";
+      document.getElementById('new-prod-img').value = prod.img || "";
+      document.getElementById('new-prod-desc').value = prod.desc || "";
+
+      document.getElementById('admin-form-title').innerText = `Edit Product (#${prod.id})`;
+      document.getElementById('save-prod-btn').innerText = "SAVE PRODUCT CHANGES";
+      document.getElementById('cancel-edit-btn').style.display = "inline-block";
+    }
+
+    function resetProductForm() {
+      document.getElementById('add-product-form').reset();
+      document.getElementById('edit-prod-id').value = "";
+      document.getElementById('new-prod-rating').value = "4.5 ★";
+      document.getElementById('admin-form-title').innerText = "Add New Product";
+      document.getElementById('save-prod-btn').innerText = "+ ADD PRODUCT TO STORE";
+      document.getElementById('cancel-edit-btn').style.display = "none";
+    }
+
+    function saveProductForm(e) {
       e.preventDefault();
+      const editId = document.getElementById('edit-prod-id').value;
       const name = document.getElementById('new-prod-name').value.trim();
       const category = document.getElementById('new-prod-cat').value;
       const rating = document.getElementById('new-prod-rating').value.trim() || "4.5 ★";
@@ -1214,6 +1296,26 @@
       const mrp = Number(document.getElementById('new-prod-mrp').value) || price;
       const img = document.getElementById('new-prod-img').value.trim();
       const desc = document.getElementById('new-prod-desc').value.trim();
+
+      if (editId) {
+        const idx = products.findIndex(p => String(p.id) === String(editId));
+        if (idx !== -1) {
+          products[idx] = {
+            ...products[idx],
+            name,
+            category,
+            rating,
+            price,
+            mrp,
+            img,
+            desc
+          };
+          saveProducts();
+          resetProductForm();
+          alert("Product details update ho gayi!");
+        }
+        return;
+      }
 
       const nextId = products.length ? Math.max(...products.map(p => Number(p.id) || 0)) + 1 : 1;
       products.push({
@@ -1228,12 +1330,14 @@
         variants: ["Standard"]
       });
       saveProducts();
-      e.target.reset();
-      document.getElementById('new-prod-rating').value = "4.5 ★";
+      resetProductForm();
       alert("Naya product store mein add ho gaya!");
     }
 
     function deleteProduct(id) {
+      if (String(document.getElementById('edit-prod-id').value) === String(id)) {
+        resetProductForm();
+      }
       products = products.filter(p => p.id !== id);
       saveProducts();
     }
@@ -1250,7 +1354,10 @@
             <strong>${p.name}</strong> • <span style="color:#64748b;">${p.category}</span><br>
             <span>₹${Number(p.price).toLocaleString('en-IN')}</span>
           </div>
-          <button class="btn-del" onclick="deleteProduct(${p.id})">Delete</button>
+          <div class="admin-actions">
+            <button class="btn-edit" onclick="startEditProduct(${p.id})">Edit</button>
+            <button class="btn-del" onclick="deleteProduct(${p.id})">Delete</button>
+          </div>
         </div>
       `).join('');
     }
@@ -1491,6 +1598,18 @@
       saveAndRenderCart();
     }
 
+    function changeCartQty(index, delta) {
+      const item = cart[index];
+      if (!item) return;
+      const nextQty = (Number(item.qty) || 1) + delta;
+      if (nextQty <= 0) {
+        cart.splice(index, 1);
+      } else {
+        item.qty = nextQty;
+      }
+      saveAndRenderCart();
+    }
+
     function removeFromCart(index) {
       cart.splice(index, 1);
       saveAndRenderCart();
@@ -1528,9 +1647,14 @@
         <div class="cart-item">
           <div>
             <strong>${item.name}</strong> <span style="font-size:11px;color:#64748b;">(${item.variant})</span><br>
-            <span style="color:#475569;">₹${item.price.toLocaleString('en-IN')} × ${item.qty}</span>
+            <span style="color:#475569;">₹${(item.price * item.qty).toLocaleString('en-IN')}</span>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeCartQty(${idx}, -1)">-</button>
+              <span class="qty-val">${item.qty}</span>
+              <button class="qty-btn" onclick="changeCartQty(${idx}, 1)">+</button>
+            </div>
           </div>
-          <button onclick="removeFromCart(${idx})">Remove</button>
+          <button class="cart-remove-btn" onclick="removeFromCart(${idx})">Remove</button>
         </div>
       `).join('');
       document.getElementById('cart-total').innerText = '₹' + getCartTotal().toLocaleString('en-IN');
@@ -1667,7 +1791,9 @@
     window.closeAdminOnBackdrop = closeAdminOnBackdrop;
     window.unlockAdmin = unlockAdmin;
     window.switchAdminTab = switchAdminTab;
-    window.addNewProduct = addNewProduct;
+    window.startEditProduct = startEditProduct;
+    window.resetProductForm = resetProductForm;
+    window.saveProductForm = saveProductForm;
     window.deleteProduct = deleteProduct;
     window.updateOrderStatus = updateOrderStatus;
     window.openAuthModal = openAuthModal;
@@ -1684,6 +1810,7 @@
     window.closeModalOnBackdrop = closeModalOnBackdrop;
     window.addModalProductToCart = addModalProductToCart;
     window.addToCart = addToCart;
+    window.changeCartQty = changeCartQty;
     window.removeFromCart = removeFromCart;
     window.toggleWish = toggleWish;
     window.toggleCart = toggleCart;
