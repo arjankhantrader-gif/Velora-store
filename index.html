@@ -82,7 +82,7 @@
       font-size: 12px;
       color: #facc15;
       font-weight: 600;
-      max-width: 120px;
+      max-width: 115px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -373,12 +373,14 @@
       position: relative;
     }
 
-    .auth-modal-box {
+    .panel-modal-box {
       background: #ffffff;
       width: 100%;
-      max-width: 400px;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
       border-radius: 6px;
-      padding: 22px;
+      padding: 20px;
       position: relative;
       box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     }
@@ -431,7 +433,7 @@
     .auth-tabs {
       display: flex;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       border-bottom: 1px solid #e5e7eb;
       padding-bottom: 10px;
     }
@@ -456,7 +458,7 @@
     .auth-form {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .auth-submit {
@@ -481,6 +483,36 @@
       font-size: 12px;
       font-weight: 500;
       min-height: 16px;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .order-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      background: #fafafa;
+    }
+
+    .status-pill {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 3px;
     }
 
     /* Cart Drawer */
@@ -622,7 +654,7 @@
 
   <!-- Login / Signup Modal -->
   <div class="modal-overlay" id="auth-modal" onclick="closeAuthOnBackdrop(event)">
-    <div class="auth-modal-box">
+    <div class="panel-modal-box">
       <button class="modal-close" onclick="closeAuthModal()">&times;</button>
       <div class="auth-tabs">
         <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
@@ -660,6 +692,50 @@
         </div>
         <button type="submit" class="auth-submit" id="signup-btn">CREATE ACCOUNT</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal-overlay" id="checkout-modal" onclick="closeCheckoutOnBackdrop(event)">
+    <div class="panel-modal-box">
+      <button class="modal-close" onclick="closeCheckoutModal()">&times;</button>
+      <h3 style="font-size:17px;margin-bottom:12px;">Checkout & Delivery Details</h3>
+      <div class="summary-box" id="checkout-summary" style="margin-bottom:12px;"></div>
+      <div class="auth-error" id="checkout-error"></div>
+
+      <form class="auth-form" id="checkout-form" onsubmit="placeOrder(event)">
+        <div class="option-group">
+          <label for="ship-name">Full Name</label>
+          <input type="text" id="ship-name" class="auth-input" placeholder="Receiver name" required />
+        </div>
+        <div class="option-group">
+          <label for="ship-phone">Mobile Number</label>
+          <input type="tel" id="ship-phone" class="auth-input" placeholder="10-digit mobile number" required />
+        </div>
+        <div class="option-group">
+          <label for="ship-address">Delivery Address</label>
+          <input type="text" id="ship-address" class="auth-input" placeholder="House no., street, city, pincode" required />
+        </div>
+        <div class="option-group">
+          <label for="pay-method">Payment Method</label>
+          <select id="pay-method">
+            <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+            <option value="Demo UPI">Demo UPI (Pay on Delivery/Test)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-checkout" id="place-order-btn">CONFIRM & PLACE ORDER</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- My Orders Modal -->
+  <div class="modal-overlay" id="orders-modal" onclick="closeOrdersOnBackdrop(event)">
+    <div class="panel-modal-box">
+      <button class="modal-close" onclick="closeOrdersModal()">&times;</button>
+      <h3 style="font-size:17px;margin-bottom:12px;">My Orders</h3>
+      <div id="orders-list">
+        <p style="font-size:13px;color:#64748b;">Loading orders...</p>
+      </div>
     </div>
   </div>
 
@@ -728,6 +804,15 @@
       onAuthStateChanged,
       updateProfile
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      query,
+      where,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyANXmUk5_zm9h9JQN7KLTU6RaYnpsO1Ydo",
@@ -741,6 +826,7 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app);
 
     const products = [
       {
@@ -821,6 +907,10 @@
       document.getElementById('auth-error').innerText = msg;
     }
 
+    function setCheckoutError(msg = "") {
+      document.getElementById('checkout-error').innerText = msg;
+    }
+
     function renderAuthHeader() {
       const bagCount = cart.reduce((sum, item) => sum + item.qty, 0);
       const authArea = document.getElementById('auth-area');
@@ -828,6 +918,7 @@
         const label = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'User');
         authArea.innerHTML = `
           <span class="user-badge">Hi, ${label}</span>
+          <button class="nav-btn" onclick="openOrdersModal()">My Orders</button>
           <button class="nav-btn" onclick="logoutUser()">Logout</button>
           <button class="bag-btn" onclick="toggleCart()">Cart (<span id="bag-count">${bagCount}</span>)</button>
         `;
@@ -1048,6 +1139,10 @@
       applyFilters();
     }
 
+    function getCartTotal() {
+      return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
     function saveAndRenderCart() {
       localStorage.setItem('velora_cart', JSON.stringify(cart));
       renderAuthHeader();
@@ -1059,20 +1154,16 @@
         return;
       }
 
-      let total = 0;
-      cartItemsEl.innerHTML = cart.map((item, idx) => {
-        total += item.price * item.qty;
-        return `
-          <div class="cart-item">
-            <div>
-              <strong>${item.name}</strong> <span style="font-size:11px;color:#64748b;">(${item.variant})</span><br>
-              <span style="color:#475569;">₹${item.price.toLocaleString('en-IN')} × ${item.qty}</span>
-            </div>
-            <button onclick="removeFromCart(${idx})">Remove</button>
+      cartItemsEl.innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          <div>
+            <strong>${item.name}</strong> <span style="font-size:11px;color:#64748b;">(${item.variant})</span><br>
+            <span style="color:#475569;">₹${item.price.toLocaleString('en-IN')} × ${item.qty}</span>
           </div>
-        `;
-      }).join('');
-      document.getElementById('cart-total').innerText = '₹' + total.toLocaleString('en-IN');
+          <button onclick="removeFromCart(${idx})">Remove</button>
+        </div>
+      `).join('');
+      document.getElementById('cart-total').innerText = '₹' + getCartTotal().toLocaleString('en-IN');
     }
 
     function toggleCart() {
@@ -1084,7 +1175,117 @@
         alert('Aapka cart khali hai!');
         return;
       }
-      alert('Checkout page agle step mein banayenge!');
+      if (!currentUser) {
+        openAuthModal('login');
+        setAuthError("Order place karne ke liye pehle Login ya Sign Up karein.");
+        return;
+      }
+      setCheckoutError("");
+      if (currentUser.displayName && !document.getElementById('ship-name').value) {
+        document.getElementById('ship-name').value = currentUser.displayName;
+      }
+      const lines = cart.map(i => `• ${i.name} (${i.variant}) × ${i.qty} = ₹${(i.price * i.qty).toLocaleString('en-IN')}`).join('<br>');
+      document.getElementById('checkout-summary').innerHTML = `
+        <div>${lines}</div>
+        <div style="border-top:1px solid #cbd5e1;padding-top:6px;font-weight:700;">Total Payable: ₹${getCartTotal().toLocaleString('en-IN')}</div>
+      `;
+      document.getElementById('checkout-modal').classList.add('open');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.remove('open');
+    }
+
+    function closeCheckoutOnBackdrop(e) {
+      if (e.target.id === 'checkout-modal') closeCheckoutModal();
+    }
+
+    async function placeOrder(e) {
+      e.preventDefault();
+      if (!currentUser || cart.length === 0) return;
+      setCheckoutError("");
+
+      const btn = document.getElementById('place-order-btn');
+      btn.disabled = true;
+      btn.innerText = "PLACING ORDER...";
+
+      const orderData = {
+        userId: currentUser.uid,
+        userEmail: currentUser.email || "",
+        customerName: document.getElementById('ship-name').value.trim(),
+        phone: document.getElementById('ship-phone').value.trim(),
+        address: document.getElementById('ship-address').value.trim(),
+        paymentMethod: document.getElementById('pay-method').value,
+        items: cart.map(i => ({
+          id: i.id,
+          name: i.name,
+          variant: i.variant,
+          price: i.price,
+          qty: i.qty
+        })),
+        totalAmount: getCartTotal(),
+        status: "Order Placed",
+        createdAt: serverTimestamp()
+      };
+
+      try {
+        const docRef = await addDoc(collection(db, "orders"), orderData);
+        cart = [];
+        saveAndRenderCart();
+        closeCheckoutModal();
+        document.getElementById('cart-overlay').classList.remove('open');
+        e.target.reset();
+        alert(`Order place ho gaya! Order ID: ${docRef.id}`);
+      } catch (err) {
+        setCheckoutError(err.message || "Order save karne mein dikkat aayi.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "CONFIRM & PLACE ORDER";
+      }
+    }
+
+    async function openOrdersModal() {
+      if (!currentUser) {
+        openAuthModal('login');
+        return;
+      }
+      const listEl = document.getElementById('orders-list');
+      listEl.innerHTML = '<p style="font-size:13px;color:#64748b;">Loading your orders...</p>';
+      document.getElementById('orders-modal').classList.add('open');
+
+      try {
+        const q = query(collection(db, "orders"), where("userId", "==", currentUser.uid));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          listEl.innerHTML = '<p style="font-size:13px;color:#64748b;">Aapne abhi tak koi order place nahi kiya hai.</p>';
+          return;
+        }
+        const orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        listEl.innerHTML = orders.map(o => {
+          const itemsText = (o.items || []).map(it => `${it.name} (${it.variant}) × ${it.qty}`).join(', ');
+          return `
+            <div class="order-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <strong>Order #${o.id.slice(0, 8)}</strong>
+                <span class="status-pill">${o.status || 'Order Placed'}</span>
+              </div>
+              <div style="color:#475569;margin-bottom:4px;">${itemsText}</div>
+              <div style="font-weight:700;">Total: ₹${Number(o.totalAmount || 0).toLocaleString('en-IN')} • ${o.paymentMethod || 'COD'}</div>
+              <div style="color:#64748b;font-size:11px;margin-top:3px;">Deliver to: ${o.address || ''}</div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        listEl.innerHTML = `<p style="font-size:12px;color:#dc2626;">${err.message || "Orders load nahi ho sake."}</p>`;
+      }
+    }
+
+    function closeOrdersModal() {
+      document.getElementById('orders-modal').classList.remove('open');
+    }
+
+    function closeOrdersOnBackdrop(e) {
+      if (e.target.id === 'orders-modal') closeOrdersModal();
     }
 
     window.openAuthModal = openAuthModal;
@@ -1105,6 +1306,12 @@
     window.toggleWish = toggleWish;
     window.toggleCart = toggleCart;
     window.checkout = checkout;
+    window.closeCheckoutModal = closeCheckoutModal;
+    window.closeCheckoutOnBackdrop = closeCheckoutOnBackdrop;
+    window.placeOrder = placeOrder;
+    window.openOrdersModal = openOrdersModal;
+    window.closeOrdersModal = closeOrdersModal;
+    window.closeOrdersOnBackdrop = closeOrdersOnBackdrop;
 
     renderAuthHeader();
     applyFilters();
